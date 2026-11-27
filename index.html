@@ -392,6 +392,10 @@
             attackCooldown: 0,
             fireCooldown: 0,
             shiftTimer: 22,
+            scp096FaceExposed: false,
+            scp096CycleTimer: 6.5,
+            scp096EnragedTarget: null,
+            scp096RageTimer: 0,
             logs: []
         };
 
@@ -626,6 +630,9 @@
         const mtfUnits = [];
         let scp173Mesh = null;
         let scp096Mesh = null;
+        let scp096ArmL = null;
+        let scp096ArmR = null;
+        let scp096FaceGlow = null;
         let scp049Mesh = null;
         let rogueSaboteurMesh = null;
         let escapeGateDoor = null;
@@ -1126,11 +1133,19 @@
             const head096 = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), paleMat);
             head096.position.set(0.25, 1.85, 0);
             const longArmL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 1.45), paleMat);
-            longArmL.position.set(0.38, 1.35, -0.22); longArmL.rotation.z = 0.35;
-            const longArmR = longArmL.clone(); longArmR.position.z = 0.22;
-            g096.add(body096, head096, longArmL, longArmR);
+            longArmL.position.set(0.32, 1.55, -0.14); longArmL.rotation.z = 0.72;
+            const longArmR = longArmL.clone(); longArmR.position.z = 0.14;
+            const faceGlow = new THREE.Mesh(
+                new THREE.SphereGeometry(0.24, 12, 12),
+                new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.0 })
+            );
+            faceGlow.position.set(0.26, 1.85, 0);
+            g096.add(body096, head096, longArmL, longArmR, faceGlow);
             scene.add(g096);
             scp096Mesh = g096;
+            scp096ArmL = longArmL;
+            scp096ArmR = longArmR;
+            scp096FaceGlow = faceGlow;
             animatedObjects.push({ type: 'tremble096', mesh: g096 });
             addLight(-27, 5.5, 41, 0xe0f2fe, 1.3, 15);
 
@@ -2053,6 +2068,30 @@
             return nx < -43.5 || nx > 39 || nz < -132 || nz > 160;
         }
 
+        function hasLineOfSight(fromPos, toPos, forwardDir = null, maxDist = 28, minDot = 0.35) {
+            const toTarget = new THREE.Vector3().subVectors(toPos, fromPos);
+            toTarget.y = 0;
+            const dist = toTarget.length();
+            if (dist < 0.1 || dist > maxDist) return false;
+            const dir = toTarget.clone().divideScalar(dist);
+            if (forwardDir) {
+                const flatFwd = new THREE.Vector3(forwardDir.x, 0, forwardDir.z).normalize();
+                if (flatFwd.dot(dir) < minDot) return false;
+            }
+            const steps = Math.ceil(dist / 0.8);
+            for (let s = 1; s < steps; s++) {
+                const px = fromPos.x + dir.x * (s * 0.8);
+                const pz = fromPos.z + dir.z * (s * 0.8);
+                for (let i = 0; i < colliders.length; i++) {
+                    const c = colliders[i];
+                    if (px > c.minX && px < c.maxX && pz > c.minZ && pz < c.maxZ) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
         function setupEvents() {
             const canvas = document.getElementById('game-canvas');
 
@@ -2366,20 +2405,96 @@
 
                 if (GAME_STATE.attackCooldown > 0) GAME_STATE.attackCooldown -= dt;
                 if (GAME_STATE.fireCooldown > 0) GAME_STATE.fireCooldown -= dt;
+
+                const playerLookVec = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+
+                // SCP-096 periodic face-exposure cycle & VLOS trigger (Player or MTF NPCs)
+                if (scp096Mesh) {
+                    if (GAME_STATE.scp096RageTimer > 0) {
+                        GAME_STATE.scp096RageTimer -= dt;
+                        if (GAME_STATE.scp096RageTimer <= 0) {
+                            GAME_STATE.scp096EnragedTarget = null;
+                        }
+                    }
+
+                    GAME_STATE.scp096CycleTimer -= dt;
+                    if (GAME_STATE.scp096CycleTimer <= 0) {
+                        GAME_STATE.scp096FaceExposed = !GAME_STATE.scp096FaceExposed;
+                        GAME_STATE.scp096CycleTimer = GAME_STATE.scp096FaceExposed ? 5.5 : 8.5;
+                        if (scp096ArmL && scp096ArmR) {
+                            scp096ArmL.rotation.z = GAME_STATE.scp096FaceExposed ? -0.25 : 0.72;
+                            scp096ArmR.rotation.z = GAME_STATE.scp096FaceExposed ? -0.25 : 0.72;
+                        }
+                        if (scp096FaceGlow) {
+                            scp096FaceGlow.material.opacity = GAME_STATE.scp096FaceExposed ? 0.65 : 0.0;
+                        }
+                        if (GAME_STATE.scp096FaceExposed && player.pos.distanceTo(scp096Mesh.position) < 28) {
+                            pushNotification('WARNING: SCP-096 uncovered its face! Look away immediately!', 'warn');
+                        }
+                    }
+
+                    if (GAME_STATE.scp096FaceExposed) {
+                        if (!GAME_STATE.isBlinking && hasLineOfSight(player.pos, scp096Mesh.position, playerLookVec, 28, 0.42)) {
+                            if (GAME_STATE.scp096EnragedTarget !== 'PLAYER') {
+                                GAME_STATE.scp096EnragedTarget = 'PLAYER';
+                                GAME_STATE.scp096RageTimer = 14;
+                                audio.tone(680, 0.4, 'sawtooth', 0.28);
+                                pushNotification('YOU SAW SCP-096\'S FACE! IT IS CHASING YOU!', 'danger');
+                            } else {
+                                GAME_STATE.scp096RageTimer = 14;
+                            }
+                        } else if (!GAME_STATE.scp096EnragedTarget) {
+                            for (let m = 0; m < mtfUnits.length; m++) {
+                                const npc = mtfUnits[m];
+                                if (npc.group.visible && hasLineOfSight(npc.group.position, scp096Mesh.position, null, 24, -1)) {
+                                    GAME_STATE.scp096EnragedTarget = npc;
+                                    GAME_STATE.scp096RageTimer = 12;
+                                    pushNotification('An MTF Guard saw SCP-096\'s face and is being chased!', 'warn');
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+
                 if (GAME_STATE.breachTriggered && !GAME_STATE.gameEnded) {
                     if (scp173Mesh) {
                         const d173 = player.pos.distanceTo(scp173Mesh.position);
-                        if (d173 > 2.2 && d173 < 24 && !GAME_STATE.isBlinking) {
+                        const inPlayerVLOS = !GAME_STATE.isBlinking && hasLineOfSight(player.pos, scp173Mesh.position, playerLookVec, 32, 0.32);
+                        if (!inPlayerVLOS && d173 > 2.0 && d173 < 28) {
                             const toPlayer = new THREE.Vector3().subVectors(player.pos, scp173Mesh.position);
                             toPlayer.y = 0;
                             toPlayer.normalize();
-                            scp173Mesh.position.x += toPlayer.x * dt * 2.4;
-                            scp173Mesh.position.z += toPlayer.z * dt * 2.4;
+                            const stepX = scp173Mesh.position.x + toPlayer.x * dt * 4.6;
+                            const stepZ = scp173Mesh.position.z + toPlayer.z * dt * 4.6;
+                            if (!checkCollision(stepX, stepZ)) {
+                                scp173Mesh.position.x = stepX;
+                                scp173Mesh.position.z = stepZ;
+                            }
                             scp173Mesh.lookAt(player.pos.x, 0, player.pos.z);
                         }
-                        if (d173 < 2.6 && GAME_STATE.attackCooldown <= 0) {
+                        if (!inPlayerVLOS && d173 < 2.5 && GAME_STATE.attackCooldown <= 0) {
                             GAME_STATE.attackCooldown = 1.6;
-                            damagePlayer(24, 'SCP-173');
+                            damagePlayer(24, 'SCP-173 (Out of VLOS)');
+                        }
+                    }
+
+                    if (scp096Mesh && GAME_STATE.scp096EnragedTarget) {
+                        const targetObjPos = GAME_STATE.scp096EnragedTarget === 'PLAYER'
+                            ? player.pos
+                            : GAME_STATE.scp096EnragedTarget.group.position;
+                        const d096 = targetObjPos.distanceTo(scp096Mesh.position);
+                        if (d096 > 2.2) {
+                            const dir96 = new THREE.Vector3().subVectors(targetObjPos, scp096Mesh.position);
+                            dir96.y = 0;
+                            dir96.normalize();
+                            scp096Mesh.position.x += dir96.x * dt * 5.2;
+                            scp096Mesh.position.z += dir96.z * dt * 5.2;
+                            scp096Mesh.lookAt(targetObjPos.x, 0, targetObjPos.z);
+                        }
+                        if (GAME_STATE.scp096EnragedTarget === 'PLAYER' && d096 < 2.7 && GAME_STATE.attackCooldown <= 0) {
+                            GAME_STATE.attackCooldown = 1.4;
+                            damagePlayer(30, 'SCP-096 (Face Seen)');
                         }
                     }
 
