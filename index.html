@@ -94,20 +94,24 @@
                     <div class="grid grid-cols-2 gap-2 mono">
                         <div class="bg-slate-950 p-2 rounded border border-slate-800"><span class="text-amber-400 font-bold">W A S D</span> : Move</div>
                         <div class="bg-slate-950 p-2 rounded border border-slate-800"><span class="text-amber-400 font-bold">SPACE / SHIFT</span> : Jump / Sprint</div>
-                        <div class="bg-slate-950 p-2 rounded border border-slate-800"><span class="text-amber-400 font-bold">E / T</span> : Interact / Call Train</div>
+                        <div class="bg-slate-950 p-2 rounded border border-slate-800"><span class="text-amber-400 font-bold">E / T / G</span> : Use / Train / Sandbox</div>
                         <div class="bg-slate-950 p-2 rounded border border-slate-800"><span class="text-amber-400 font-bold">B / [4]</span> : Blink / Pulse Rifle</div>
                     </div>
                 </div>
             </div>
 
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
                     <label class="text-xs mono text-slate-400">RENDER PROFILE:</label>
                     <select id="gfx-quality" class="bg-slate-900 border border-slate-700 text-xs mono text-white rounded-lg px-3 py-2">
                         <option value="high" selected>ULTRA (Dynamic Shadows + Volumetric Fog)</option>
                         <option value="medium">HIGH (Balanced)</option>
                         <option value="low">PERFORMANCE</option>
                     </select>
+                    <label class="flex items-center gap-2 text-xs mono text-cyan-300 bg-slate-900 border border-cyan-700/70 rounded-lg px-3 py-2 cursor-pointer">
+                        <input id="start-sandbox-chk" type="checkbox" class="accent-cyan-400">
+                        <span>SANDBOX MODE [G]</span>
+                    </label>
                 </div>
                 <button id="start-btn" class="w-full sm:w-auto px-8 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold mono text-sm tracking-wider rounded-xl shadow-lg shadow-amber-500/25 transition active:scale-95 cursor-pointer">
                     ENTER SITE-19 COMPOUND
@@ -166,6 +170,11 @@
                         <button class="cabin-dest-btn px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-red-500/25 border border-red-500/60 text-red-300 font-bold cursor-pointer" data-idx="3">[4] CONTAINMENT</button>
                         <button class="cabin-dest-btn px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-indigo-500/25 border border-indigo-500/60 text-indigo-300 font-bold cursor-pointer" data-idx="4">[5] RESIDENCY</button>
                         <button class="cabin-dest-btn px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-teal-500/25 border border-teal-500/60 text-teal-300 font-bold cursor-pointer" data-idx="5">[6] SAFETY BUNKER</button>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2 mt-2 mono text-[10px]">
+                        <button id="cabin-toggle-doors-btn" class="px-2.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-sky-500/50 text-sky-200 font-bold cursor-pointer">[O] TOGGLE DOORS</button>
+                        <button id="cabin-stop-next-btn" class="px-2.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-200 font-bold cursor-pointer">[N] STOP AT NEXT BLDG</button>
+                        <span class="px-2 py-1.5 text-slate-400">INVENTORY IN TRAIN: HOLD <strong>ALT + [1-4]</strong></span>
                     </div>
                 </div>
 
@@ -272,6 +281,9 @@
                 </div>
                 <div id="slot-4" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/80 mono text-xs text-slate-400">
                     <span class="text-cyan-400 font-bold">4</span> RIFLE
+                </div>
+                <div class="px-3 py-1.5 rounded-lg border border-cyan-700/70 bg-cyan-950/60 mono text-xs text-cyan-300">
+                    <span class="text-cyan-400 font-bold">G</span> SANDBOX
                 </div>
                 <div class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/80 mono text-xs text-slate-300">
                     <span class="text-amber-400 font-bold">TAB</span> TABLET
@@ -391,11 +403,19 @@
             scanProgress: 0,
             attackCooldown: 0,
             fireCooldown: 0,
-            shiftTimer: 22,
+            shiftTimer: 90,
+            sandboxMode: false,
+            godMode: false,
             scp096FaceExposed: false,
             scp096CycleTimer: 6.5,
             scp096EnragedTarget: null,
             scp096RageTimer: 0,
+            wanderTimers: { scp173: 0, scp096: 0, scp049: 0 },
+            wanderDirs: {
+                scp173: new THREE.Vector3(1, 0, 0),
+                scp096: new THREE.Vector3(1, 0, 0),
+                scp049: new THREE.Vector3(-1, 0, 0)
+            },
             logs: []
         };
 
@@ -661,7 +681,8 @@
             doorW1: null,
             doorW2: null,
             doorE1: null,
-            doorE2: null
+            doorE2: null,
+            doorColliders: []
         };
 
         const keys = {};
@@ -868,438 +889,11 @@
             train.doorE2.position.set(1.78, 1.5, 4.4);
             g.add(train.doorW1, train.doorW2, train.doorE1, train.doorE2);
 
-            const cabinLight1 = new THREE.PointLight(0xfffbeb, 1.8, 14);
-            cabinLight1.position.set(0, 2.65, -2.5);
-            const cabinLight2 = new THREE.PointLight(0x7dd3fc, 1.6, 14);
-            cabinLight2.position.set(0, 2.65, 2.5);
-            g.add(cabinLight1, cabinLight2);
-
-            const podium = new THREE.Mesh(
-                new THREE.BoxGeometry(0.95, 1.05, 0.75),
-                new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x0284c7, emissiveIntensity: 0.65 })
-            );
-            podium.position.set(0, 0.65, 4.4);
-            g.add(podium);
-
-            scene.add(g);
-            train.group = g;
-
-            interactables.push({
-                position: train.pos,
-                radius: 5.8,
-                title: 'Monorail Transit Console',
-                sub: 'Press [E] or [1-6] Inside Cabin to Travel',
-                type: 'TRAIN_CONSOLE',
-                data: null
-            });
-        }
-
-        function buildScpOfficeBuilding(concreteMat, steelMat) {
-            const z0 = -115;
-            addBox(-26, 5.6, z0, 36, 0.4, 30, concreteMat, false);
-            addBox(-26, 2.8, z0 - 15, 36, 5.6, 0.8, concreteMat);
-            addBox(-26, 2.8, z0 + 15, 36, 5.6, 0.8, concreteMat);
-            addBox(-44, 2.8, z0, 0.8, 5.6, 30, concreteMat);
-            addBox(-8, 2.8, z0 - 10, 0.8, 5.6, 10, concreteMat);
-            addBox(-8, 2.8, z0 + 10, 0.8, 5.6, 10, concreteMat);
-
-            addLight(-16, 5.2, z0, 0xfffbeb, 1.75, 26);
-            addLight(-32, 5.2, z0 - 8, 0xfef3c7, 1.65, 22);
-            addLight(-32, 5.2, z0 + 8, 0xe0f2fe, 1.65, 22);
-
-            const bSign = new THREE.Mesh(
-                new THREE.PlaneGeometry(6.5, 1.8),
-                new THREE.MeshBasicMaterial({ map: textures.sign('#0f172a', '#f59e0b', 'BLDG 01: SCP OFFICE', 'ADMINISTRATION & SCiPNET', '#f59e0b') })
-            );
-            bSign.position.set(-7.5, 4.1, z0);
-            bSign.rotation.y = Math.PI / 2;
-            scene.add(bSign);
-
-            addBox(-34, 0.45, z0 - 9, 3.0, 0.9, 1.5, steelMat);
-            addBox(-34, 0.45, z0 + 9, 3.0, 0.9, 1.5, steelMat);
-            const rackMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.8 });
-            for (let i = 0; i < 4; i++) {
-                addBox(-42.5, 1.4, z0 - 6 + i * 4.0, 0.9, 2.8, 1.2, rackMat);
-                const led = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.06, 0.12, 0.7),
-                    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x22c55e : 0x38bdf8 })
-                );
-                led.position.set(-42.02, 2.1, z0 - 6 + i * 4.0);
-                scene.add(led);
-            }
-            const plantMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
-            const plant = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.35, 0.9, 12), plantMat);
-            plant.position.set(-11, 0.45, z0 - 11);
-            scene.add(plant);
-            colliders.push({ minX: -11.5, maxX: -10.5, minZ: z0 - 11.5, maxZ: z0 - 10.5 });
-
-            addConsole(-32, z0 - 9, Math.PI / 2, 'Directorate Mainframe', 'Sync Shift Logs (+45 XP)', 'OFFICE_MAINFRAME', null, 0xf59e0b);
-            addConsole(-16, z0 - 4, 0, 'Breach Override Terminal', 'Authorize Bunker Override', 'BUNKER_OVERRIDE', null, 0xfbbf24);
-            addConsole(-38, z0 + 6, Math.PI / 2, 'Escape Part #1 Safe', 'Collect Override Key Module', 'PART_1_SCP', null, 0x34d399);
-        }
-
-        function buildCiOfficeBuilding(ciWallMat, steelMat) {
-            const z0 = -63;
-            addBox(-26, 5.6, z0, 36, 0.4, 30, ciWallMat, false);
-            addBox(-26, 2.8, z0 - 15, 36, 5.6, 0.8, ciWallMat);
-            addBox(-26, 2.8, z0 + 15, 36, 5.6, 0.8, ciWallMat);
-            addBox(-44, 2.8, z0, 0.8, 5.6, 30, ciWallMat);
-            addBox(-8, 2.8, z0 - 10, 0.8, 5.6, 10, ciWallMat);
-            addBox(-8, 2.8, z0 + 10, 0.8, 5.6, 10, ciWallMat);
-
-            addLight(-16, 5.2, z0, 0x6ee7b7, 1.65, 24);
-            addLight(-32, 5.2, z0, 0x34d399, 1.55, 22);
-
-            const bSign = new THREE.Mesh(
-                new THREE.PlaneGeometry(6.5, 1.8),
-                new THREE.MeshBasicMaterial({ map: textures.sign('#06241b', '#10b981', 'BLDG 02: CI OFFICE', 'CHAOS INSURGENCY LIAISON WING', '#34d399') })
-            );
-            bSign.position.set(-7.5, 4.1, z0);
-            bSign.rotation.y = Math.PI / 2;
-            scene.add(bSign);
-
-            addBox(-33, 0.45, z0 - 5, 2.8, 0.9, 1.4, steelMat);
-            addBox(-24, 0.45, z0, 3.6, 0.85, 1.8, steelMat);
-            const ciCrateMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.7, metalness: 0.3 });
-            addBox(-41, 0.55, z0 + 11, 1.5, 1.1, 1.5, ciCrateMat);
-            addBox(-41, 0.55, z0 + 9.2, 1.3, 1.1, 1.3, ciCrateMat);
-            addConsole(-28, z0 + 6, Math.PI / 2, 'CI Office Intel Desk', 'Decrypt Liaison Files (+70 XP)', 'CI_OFFICE_DESK', null, 0x10b981);
-            addConsole(-39, z0 - 9, Math.PI / 2, 'Escape Part #2 Locker', 'Collect Encrypted Relay Core', 'PART_2_CI', null, 0x34d399);
-        }
-
-        function buildGocOfficeBuilding(gocWallMat, steelMat) {
-            const z0 = -11;
-            addBox(-26, 5.6, z0, 36, 0.4, 30, gocWallMat, false);
-            addBox(-26, 2.8, z0 - 15, 36, 5.6, 0.8, gocWallMat);
-            addBox(-26, 2.8, z0 + 15, 36, 5.6, 0.8, gocWallMat);
-            addBox(-44, 2.8, z0, 0.8, 5.6, 30, gocWallMat);
-            addBox(-8, 2.8, z0 - 10, 0.8, 5.6, 10, gocWallMat);
-            addBox(-8, 2.8, z0 + 10, 0.8, 5.6, 10, gocWallMat);
-
-            addLight(-16, 5.2, z0, 0x7dd3fc, 1.75, 24);
-            addLight(-32, 5.2, z0, 0x38bdf8, 1.65, 22);
-
-            const bSign = new THREE.Mesh(
-                new THREE.PlaneGeometry(6.5, 1.8),
-                new THREE.MeshBasicMaterial({ map: textures.sign('#0b223d', '#38bdf8', 'BLDG 03: GOC OFFICE', 'GLOBAL OCCULT COALITION OFFICE', '#38bdf8') })
-            );
-            bSign.position.set(-7.5, 4.1, z0);
-            bSign.rotation.y = Math.PI / 2;
-            scene.add(bSign);
-
-            const holoBase = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 2.0, 0.75, 24), steelMat);
-            holoBase.position.set(-30, 0.375, z0);
-            scene.add(holoBase);
-
-            const holoGlobe = new THREE.Mesh(
-                new THREE.SphereGeometry(1.2, 20, 20),
-                new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
-            );
-            holoGlobe.position.set(-30, 2.2, z0);
-            scene.add(holoGlobe);
-            animatedObjects.push({ type: 'holoGlobe', mesh: holoGlobe });
-
-            addBox(-19, 0.45, z0 - 8, 3.2, 0.85, 1.5, steelMat);
-            const gocCrateMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.65, metalness: 0.4 });
-            addBox(-41, 0.6, z0 - 11, 1.6, 1.2, 1.6, gocCrateMat);
-            addConsole(-25, z0, Math.PI / 2, 'GOC Office Command Desk', 'Log Coalition Feed & Calibrate', 'GOC_OFFICE_DESK', null, 0x38bdf8);
-            addConsole(-39, z0 + 9, Math.PI / 2, 'Escape Part #3 Crate', 'Collect Hume Stabilizer Cell', 'PART_3_GOC', null, 0x38bdf8);
-        }
-
-        function buildContainmentSector(concreteMat, steelMat, glassMat) {
-            const z0 = 41;
-            addBox(-24, 6.4, z0, 32, 0.4, 44, concreteMat, false);
-            addBox(24, 6.4, z0, 32, 0.4, 44, concreteMat, false);
-
-            addBox(-24, 3.2, z0 - 22, 32, 6.4, 0.8, concreteMat);
-            addBox(-24, 3.2, z0 + 22, 32, 6.4, 0.8, concreteMat);
-            addBox(-40, 3.2, z0, 0.8, 6.4, 44, concreteMat);
-            addBox(-8, 3.2, z0 - 13.5, 0.8, 6.4, 17, concreteMat);
-            addBox(-8, 3.2, z0 + 13.5, 0.8, 6.4, 17, concreteMat);
-
-            addBox(24, 3.2, z0 - 22, 32, 6.4, 0.8, concreteMat);
-            addBox(24, 3.2, z0 + 22, 32, 6.4, 0.8, concreteMat);
-            addBox(40, 3.2, z0, 0.8, 6.4, 44, concreteMat);
-            addBox(8, 3.2, z0 - 13.5, 0.8, 6.4, 17, concreteMat);
-            addBox(8, 3.2, z0 + 13.5, 0.8, 6.4, 17, concreteMat);
-
-            addLight(-14, 6.0, z0 - 14, 0xfffbeb, 1.65, 24);
-            addLight(-14, 6.0, z0 + 14, 0xfffbeb, 1.65, 24);
-            addLight(14, 6.0, z0 - 14, 0xfffbeb, 1.65, 24);
-            addLight(14, 6.0, z0 + 14, 0xfffbeb, 1.65, 24);
-
-            const signW = new THREE.Mesh(
-                new THREE.PlaneGeometry(7.2, 1.8),
-                new THREE.MeshBasicMaterial({ map: textures.sign('#1e293b', '#ef4444', 'BLDG 04: CONTAINMENT WEST', 'SCP-173 // SCP-096 // SCP-914', '#f87171') })
-            );
-            signW.position.set(-7.5, 4.4, z0);
-            signW.rotation.y = Math.PI / 2;
-            scene.add(signW);
-
-            const signE = new THREE.Mesh(
-                new THREE.PlaneGeometry(7.2, 1.8),
-                new THREE.MeshBasicMaterial({ map: textures.sign('#1e293b', '#f59e0b', 'BLDG 04: CONTAINMENT EAST', 'SCP-049 // SCP-999', '#fbbf24') })
-            );
-            signE.position.set(7.5, 4.4, z0);
-            signE.rotation.y = -Math.PI / 2;
-            scene.add(signE);
-
-            const hazCrateMat = new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.65, metalness: 0.25 });
-            addBox(-12.5, 0.55, z0 - 19, 1.5, 1.1, 1.5, hazCrateMat);
-            addBox(-12.5, 0.55, z0 + 19, 1.5, 1.1, 1.5, hazCrateMat);
-            addBox(12.5, 0.55, z0 + 19, 1.5, 1.1, 1.5, hazCrateMat);
-            addConsole(-13.5, z0 + 16, 0, 'Containment Sector Audit', 'Run Sector Seal & Hume Audit (+65 XP)', 'CONTAINMENT_AUDIT', null, 0xef4444);
-
-            buildCellPartition(-27, 28, true, 'SCP-173', concreteMat, steelMat, glassMat);
-            buildCellPartition(-27, 41, true, 'SCP-096', concreteMat, steelMat, glassMat);
-            buildCellPartition(-27, 54, true, 'SCP-914', concreteMat, steelMat, glassMat);
-
-            buildCellPartition(27, 28, false, 'SCP-049', concreteMat, steelMat, glassMat);
-            buildCellPartition(27, 41, false, 'SCP-999', concreteMat, steelMat, glassMat);
-
-            populateRealScps(steelMat);
-        }
-
-        function buildCellPartition(cx, cz, isWest, scpId, concreteMat, steelMat, glassMat) {
-            const scp = SCP_DATABASE[scpId];
-            const frontX = isWest ? cx + 7.5 : cx - 7.5;
-
-            addBox(cx, 3.1, cz - 5.8, 15, 6.2, 0.6, concreteMat);
-            addBox(cx, 3.1, cz + 5.8, 15, 6.2, 0.6, concreteMat);
-
-            addBox(frontX, 0.55, cz - 2.0, 0.5, 1.1, 6.4, concreteMat);
-            const win = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.4, 6.2), glassMat);
-            win.position.set(frontX, 2.8, cz - 2.0);
-            scene.add(win);
-            colliders.push({ minX: frontX - 0.35, maxX: frontX + 0.35, minZ: cz - 5.2, maxZ: cz + 1.2 });
-
-            addBox(frontX, 3.1, cz + 4.4, 0.6, 6.2, 2.2, concreteMat);
-
-            const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.8, 2.2), steelMat);
-            doorMesh.position.set(frontX, scp.doorOpen ? 5.6 : 1.9, cz + 2.2);
-            scene.add(doorMesh);
-            const doorCol = { minX: frontX - 0.3, maxX: frontX + 0.3, minZ: cz + 1.1, maxZ: cz + 3.3 };
-            if (!scp.doorOpen) colliders.push(doorCol);
-            blastDoors[scpId] = { mesh: doorMesh, collider: doorCol, isOpen: scp.doorOpen, closedY: 1.9, openY: 5.6 };
-
-            const sign = new THREE.Mesh(
-                new THREE.PlaneGeometry(3.4, 1.1),
-                new THREE.MeshBasicMaterial({ map: textures.sign('#0f172a', '#f59e0b', scp.id, `${scp.objectClass} // LVL-${scp.clearanceReq}`, '#f59e0b') })
-            );
-            sign.position.set(frontX + (isWest ? 0.32 : -0.32), 4.9, cz - 2.0);
-            sign.rotation.y = isWest ? Math.PI / 2 : -Math.PI / 2;
-            scene.add(sign);
-
-            addConsole(
-                frontX + (isWest ? 1.3 : -1.3),
-                cz + 2.2,
-                isWest ? Math.PI / 2 : -Math.PI / 2,
-                `${scp.id} Chamber Console`,
-                `Door & Protocol (Req Lvl-${scp.clearanceReq})`,
-                'SCP_CONSOLE',
-                scpId,
-                0xf59e0b
-            );
-        }
-
-        function populateRealScps(steelMat) {
-            const g173 = new THREE.Group();
-            g173.position.set(-27, 0, 28);
-            const concreteBodyMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 });
-            const torso173 = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 1.45, 14), concreteBodyMat);
-            torso173.position.y = 1.25;
-            const head173 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), concreteBodyMat);
-            head173.scale.set(0.95, 1.25, 0.9);
-            head173.position.y = 2.25;
-            const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.055), new THREE.MeshBasicMaterial({ color: 0x16a34a }));
-            eyeL.position.set(0.32, 2.32, -0.12);
-            const eyeR = eyeL.clone(); eyeR.position.z = 0.12;
-            const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 16), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
-            mouth.position.set(0.34, 2.15, 0);
-            mouth.rotation.y = Math.PI / 2;
-            const arm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.7), concreteBodyMat);
-            arm1.position.set(0.32, 1.65, -0.35); arm1.rotation.z = -Math.PI / 3;
-            const arm2 = arm1.clone(); arm2.position.z = 0.35;
-            g173.add(torso173, head173, eyeL, eyeR, mouth, arm1, arm2);
-            scene.add(g173);
-            scp173Mesh = g173;
-            addLight(-27, 5.5, 28, 0xfffbeb, 1.4, 15);
-
-            const g096 = new THREE.Group();
-            g096.position.set(-28, 0, 41);
-            const paleMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65 });
-            const body096 = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 1.5, 12), paleMat);
-            body096.position.y = 1.1; body096.rotation.z = -0.25;
-            const head096 = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), paleMat);
-            head096.position.set(0.25, 1.85, 0);
-            const longArmL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 1.45), paleMat);
-            longArmL.position.set(0.32, 1.55, -0.14); longArmL.rotation.z = 0.72;
-            const longArmR = longArmL.clone(); longArmR.position.z = 0.14;
-            const faceGlow = new THREE.Mesh(
-                new THREE.SphereGeometry(0.24, 12, 12),
-                new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.0 })
-            );
-            faceGlow.position.set(0.26, 1.85, 0);
-            g096.add(body096, head096, longArmL, longArmR, faceGlow);
-            scene.add(g096);
-            scp096Mesh = g096;
-            scp096ArmL = longArmL;
-            scp096ArmR = longArmR;
-            scp096FaceGlow = faceGlow;
-            animatedObjects.push({ type: 'tremble096', mesh: g096 });
-            addLight(-27, 5.5, 41, 0xe0f2fe, 1.3, 15);
-
-            const g914 = new THREE.Group();
-            g914.position.set(-27, 0, 54);
-            const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.25 });
-            const chassis914 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.2, 5.6), steelMat);
-            chassis914.position.y = 1.6;
-            g914.add(chassis914);
-            for (let i = 0; i < 4; i++) {
-                const gear = new THREE.Mesh(new THREE.TorusGeometry(0.55 + (i % 2) * 0.25, 0.08, 8, 18), brassMat);
-                gear.position.set(1.65, 1.4 + (i % 2) * 0.8, -1.6 + i * 1.05);
-                gear.rotation.y = Math.PI / 2;
-                g914.add(gear);
-                animatedObjects.push({ type: 'gear914', mesh: gear, dir: i % 2 === 0 ? 1 : -1 });
-            }
-            scene.add(g914);
-            addLight(-27, 5.5, 54, 0xfef3c7, 1.5, 15);
-
-            const g049 = new THREE.Group();
-            g049.position.set(27, 0, 28);
-            const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.52, 1.85, 14), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 }));
-            cloak.position.y = 1.05;
-            const maskHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3 }));
-            maskHead.position.y = 2.12;
-            const beak = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 10), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
-            beak.position.set(-0.26, 2.08, 0);
-            beak.rotation.z = Math.PI / 2.2;
-            g049.add(cloak, maskHead, beak);
-            scene.add(g049);
-            scp049Mesh = g049;
-            addLight(27, 5.5, 28, 0xfffbeb, 1.4, 15);
-
-            const g999 = new THREE.Group();
-            g999.position.set(27, 0, 41);
-            const slimeMat = new THREE.MeshPhysicalMaterial({
-                color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.35,
-                roughness: 0.12, transparent: true, opacity: 0.9
-            });
-            const slimeBody = new THREE.Mesh(new THREE.SphereGeometry(0.95, 24, 18), slimeMat);
-            slimeBody.scale.set(1.2, 0.75, 1.2);
-            slimeBody.position.y = 0.65;
-            const sEye1 = new THREE.Mesh(new THREE.SphereGeometry(0.08), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-            sEye1.position.set(-0.88, 0.82, -0.25);
-            const sEye2 = sEye1.clone(); sEye2.position.z = 0.25;
-            g999.add(slimeBody, sEye1, sEye2);
-            scene.add(g999);
-            animatedObjects.push({ type: 'bounce999', mesh: g999 });
-            addLight(27, 5.5, 41, 0xfdba74, 1.6, 16);
-
-            const sabGroup = new THREE.Group();
-            sabGroup.position.set(-3.5, 0, 20);
-            sabGroup.visible = false;
-            const sabBody = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.32, 0.38, 1.6, 12),
-                new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0xdc2626, emissiveIntensity: 0.45, roughness: 0.4 })
-            );
-            sabBody.position.y = 0.9;
-            const sabCore = new THREE.Mesh(
-                new THREE.OctahedronGeometry(0.28, 0),
-                new THREE.MeshBasicMaterial({ color: 0xf87171 })
-            );
-            sabCore.position.y = 1.95;
-            sabGroup.add(sabBody, sabCore);
-            scene.add(sabGroup);
-            rogueSaboteurMesh = sabGroup;
-        }
-
-        function buildResidencyBuilding(resWallMat, steelMat) {
-            const z0 = 93;
-            addBox(-26, 5.6, z0, 36, 0.4, 32, resWallMat, false);
-            addBox(-26, 2.8, z0 - 16, 36, 5.6, 0.8, resWallMat);
-            addBox(-26, 2.8, z0 + 16, 36, 5.6, 0.8, resWallMat);
-            addBox(-44, 2.8, z0, 0.8, 5.6, 32, resWallMat);
-            addBox(-8, 2.8, z0 - 10.5, 0.8, 5.6, 11, resWallMat);
-            addBox(-8, 2.8, z0 + 10.5, 0.8, 5.6, 11, resWallMat);
-            addBox(-26, 2.8, z0, 34, 5.6, 0.6, resWallMat);
-
-            addLight(-26, 5.2, z0 - 8, 0xfef3c7, 1.75, 24);
-            addLight(-26, 5.2, z0 + 8, 0xe0f2fe, 1.65, 24);
-
-            const bSign = new THREE.Mesh(
-                new THREE.PlaneGeometry(7.2, 1.8),
-                new THREE.MeshBasicMaterial({ map: textures.sign('#1e293b', '#818cf8', 'BLDG 05: RESIDENCY', 'APARTMENTS & STORAGE ROOMS', '#a5b4fc') })
-            );
-            bSign.position.set(-7.5, 4.1, z0);
-            bSign.rotation.y = Math.PI / 2;
-            scene.add(bSign);
-
-            const bedMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.6 });
-            addBox(-36, 0.35, z0 - 12, 2.2, 0.7, 1.4, bedMat);
-            addBox(-27, 0.35, z0 - 12, 2.2, 0.7, 1.4, bedMat);
-            const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 });
-            addBox(-42, 1.05, z0 - 8, 0.9, 2.1, 1.5, woodMat);
-            addBox(-31.5, 0.35, z0 - 12, 0.8, 0.7, 0.8, woodMat);
-
-            const crateMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.75 });
-            for (let i = 0; i < 5; i++) {
-                addBox(-39 + i * 2.4, 0.65, z0 + 12, 1.4, 1.3, 1.4, crateMat);
-                addBox(-39 + i * 2.4, 1.95, z0 + 12, 1.1, 1.0, 1.1, crateMat, false);
-            }
-
-            addConsole(-18, z0 - 8, 0, 'Residency Locker & Roster', 'Check Quarters (+50 XP)', 'RESIDENCY_CONSOLE', null, 0x818cf8);
-            addConsole(-18, z0 + 8, 0, 'Storage Room Power Relay', 'Route Bunker Power (+75 XP)', 'BUNKER_POWER', null, 0x2dd4bf);
-            addConsole(-40, z0 + 7, Math.PI / 2, 'Escape Part #4 Cache', 'Collect Bunker Capacitor', 'PART_4_RES', null, 0x2dd4bf);
-        }
-
-        function buildSafetyBunker(bunkerWallMat, steelMat) {
-            const z0 = 145;
-            addBox(-26, 5.8, z0, 36, 0.5, 30, bunkerWallMat, false);
-            addBox(-26, 2.9, z0 - 15, 36, 5.8, 0.9, bunkerWallMat);
-            addBox(-26, 2.9, z0 + 15, 36, 5.8, 0.9, bunkerWallMat);
-            addBox(-44, 2.9, z0, 0.9, 5.8, 30, bunkerWallMat);
-            addBox(-8, 2.9, z0 - 10, 0.9, 5.8, 10, bunkerWallMat);
-            addBox(-8, 2.9, z0 + 10, 0.9, 5.8, 10, bunkerWallMat);
-
-            addLight(-24, 5.3, z0, 0x5eead4, 1.85, 26);
-
-            const bSign = new THREE.Mesh(
-                new THREE.PlaneGeometry(7.2, 1.8),
-                new THREE.MeshBasicMaterial({ map: textures.sign('#042f2e', '#2dd4bf', 'SITE-19 SAFETY BUNKER', 'BUNKER & SITE ESCAPE GATE', '#5eead4') })
-            );
-            bSign.position.set(-7.5, 4.1, z0);
-            bSign.rotation.y = Math.PI / 2;
-            scene.add(bSign);
-
-            const tankMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4, metalness: 0.6 });
-            const tank1 = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.9, 16), tankMat);
-            tank1.position.set(-41, 1.45, z0 - 10);
-            scene.add(tank1);
-            colliders.push({ minX: -42, maxX: -40, minZ: z0 - 11, maxZ: z0 - 9 });
-
-            addBox(-39, 0.55, z0 + 10, 1.6, 1.1, 1.3, steelMat);
-            addConsole(-33, z0 + 7, 0, 'Bunker Med-Bay Locker', 'Heal Health & Sanity (+40 XP)', 'BUNKER_MEDKIT', null, 0x34d399);
-            addConsole(-29, z0 + 7, 0, 'Bunker Armory Weapon Rack', 'Claim Tactical Pulse Rifle [4]', 'BUNKER_WEAPON', null, 0x38bdf8);
-            addConsole(-24, z0, Math.PI / 2, 'Safety Bunker Blast Hatch', 'Seal Bunker & Power Escape Gate', 'BUNKER_SEAL', null, 0x2dd4bf);
-
-            const gateMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.45, roughness: 0.3, metalness: 0.7 });
-            escapeGateDoor = new THREE.Mesh(new THREE.BoxGeometry(0.6, 4.4, 4.2), gateMat);
-            escapeGateDoor.position.set(-43.6, 2.2, z0);
-            scene.add(escapeGateDoor);
-            escapeGateCollider = { minX: -44.2, maxX: -43.0, minZ: z0 - 2.1, maxZ: z0 + 2.1 };
-            colliders.push(escapeGateCollider);
-
-            addConsole(-38, z0 - 2, Math.PI / 2, 'SITE ESCAPE GATE CONTROL', 'Install All 4 Escape Parts & Escape Site-19 to WIN', 'SITE_ESCAPE_GATE', null, 0x22c55e);
-        }
-
-        function spawnMtfSquad() {
-            const mtfMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.5 });
-            const visorMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-            const coords = [
-                new THREE.Vector3(-11, 0, 26),
-                new THREE.Vector3(-11, 0, 38),
-                new THREE.Vector3(11, 0, 34)
+            train.doorColliders = [
+                { side: 'W', zOffset: -4.4 },
+                { side: 'W', zOffset: 4.4 },
+                { side: 'E', zOffset: -4.4 },
+                { side: 'E', zOffset: 4.4 }
             ];
             coords.forEach((pos, idx) => {
                 const g = new THREE.Group();
@@ -1355,7 +949,7 @@
         }
 
         function damagePlayer(amount, sourceLabel) {
-            if (GAME_STATE.gameEnded) return;
+            if (GAME_STATE.gameEnded || GAME_STATE.godMode) return;
             GAME_STATE.health = Math.max(0, GAME_STATE.health - amount);
             audio.tone(110, 0.22, 'sawtooth', 0.28);
             pushNotification(`ATTACKED BY ${sourceLabel}! (-${amount} HP)`, 'danger');
@@ -1412,7 +1006,7 @@
                 return;
             }
             if (train.moving) {
-                pushNotification('Monorail is currently in transit.', 'warn');
+                pushNotification('Monorail is currently in transit. Press [N] to stop at the next building.', 'warn');
                 return;
             }
             if (train.currentStation === targetIdx) {
@@ -1434,8 +1028,54 @@
             player.onTrain = isPlayerInTrain();
 
             document.getElementById('train-banner').classList.remove('hidden');
-            document.getElementById('train-status-text').textContent = `EN ROUTE TO ${STATIONS[targetIdx].name}...`;
+            document.getElementById('train-status-text').textContent = `EN ROUTE TO ${STATIONS[targetIdx].name}... [N] TO STOP AT NEXT`;
             pushNotification(`Monorail departing for ${STATIONS[targetIdx].name}.`, 'info');
+        }
+
+        function setTrainDoors(open) {
+            if (train.moving && open) {
+                pushNotification('Cannot open train doors while moving! Press [N] to stop at the next building first.', 'warn');
+                return;
+            }
+            train.doorsOpen = open;
+            audio.tone(open ? 520 : 340, 0.14, 'triangle', 0.18);
+            pushNotification(`Monorail doors ${open ? 'OPENED' : 'CLOSED'}.`, 'info');
+        }
+
+        function stopTrainAtNextBuilding() {
+            if (!train.moving) {
+                pushNotification('Monorail is already stopped at a station.', 'info');
+                return;
+            }
+            let nextIdx = 0;
+            let bestDist = Infinity;
+            STATIONS.forEach((st, idx) => {
+                if (idx === train.currentStation) return;
+                const d = Math.abs(st.z - train.pos.z);
+                if (d < bestDist) {
+                    bestDist = d;
+                    nextIdx = idx;
+                }
+            });
+            train.targetStation = nextIdx;
+            document.getElementById('train-status-text').textContent = `BRAKING FOR NEXT STOP: ${STATIONS[nextIdx].name}...`;
+            pushNotification(`Stopping monorail at next building: ${STATIONS[nextIdx].name}!`, 'warn');
+        }
+
+        function equipHotbarSlot(slot) {
+            if (slot === 4 && !GAME_STATE.bunkerWeaponClaimed) {
+                pushNotification('Claim the Tactical Pulse Rifle from the Safety Bunker Armory first!', 'warn');
+                return;
+            }
+            GAME_STATE.equippedSlot = slot;
+            [1, 2, 3, 4].forEach(i => {
+                const el = document.getElementById(`slot-${i}`);
+                if (!el) return;
+                el.className = i === slot
+                    ? 'px-3 py-1.5 rounded-lg border border-amber-500 bg-amber-500/20 mono text-xs text-white'
+                    : 'px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/80 mono text-xs text-slate-400';
+            });
+            document.getElementById('scanner-hud').classList.toggle('hidden', slot !== 2);
         }
 
         function triggerBlink() {
@@ -1554,7 +1194,11 @@
             let targetLabel = `MONORAIL TRAIN (${STATIONS[train.currentStation].code})`;
 
             if (!GAME_STATE.breachTriggered) {
-                objText.textContent = `SHIFT PREP: Explore the 5 buildings. Breach & train sabotage in ~${Math.max(0, Math.ceil(GAME_STATE.shiftTimer))}s.`;
+                if (GAME_STATE.sandboxMode) {
+                    objText.textContent = `SANDBOX MODE: Free exploration & fun active (no auto-breach). Press [G] for Sandbox controls.`;
+                } else {
+                    objText.textContent = `SHIFT PREP: Explore the 5 buildings. Breach & train sabotage in ~${Math.max(0, Math.ceil(GAME_STATE.shiftTimer))}s.`;
+                }
                 targetPos = new THREE.Vector3(-32, 1.5, -124);
                 targetLabel = '1. SCP OFFICE (MAINFRAME)';
             } else if (!GAME_STATE.partOverrideModule) {
@@ -1623,6 +1267,14 @@
                             </button>
                         `).join('')}
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        <button id="btn-train-doors-toggle" class="py-2.5 bg-slate-800 hover:bg-slate-700 text-sky-200 font-bold mono text-xs rounded-xl border border-sky-500/50 cursor-pointer">
+                            ${train.doorsOpen ? 'CLOSE TRAIN DOORS [C]' : 'OPEN TRAIN DOORS [O]'}
+                        </button>
+                        <button id="btn-train-stop-next" class="py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold mono text-xs rounded-xl border border-amber-500/60 cursor-pointer">
+                            STOP AT NEXT BUILDING [N]
+                        </button>
+                    </div>
                 `;
                 body.querySelectorAll('.train-dest-btn').forEach(btn => {
                     btn.onclick = () => {
@@ -1659,6 +1311,22 @@
                         GAME_STATE.bunkerPowerRouted = true;
                         closeModals();
                         dispatchTrain(5);
+                    };
+                }
+
+                const doorsBtn = document.getElementById('btn-train-doors-toggle');
+                if (doorsBtn) {
+                    doorsBtn.onclick = () => {
+                        setTrainDoors(!train.doorsOpen);
+                        openConsole(item);
+                    };
+                }
+
+                const stopNextBtn = document.getElementById('btn-train-stop-next');
+                if (stopNextBtn) {
+                    stopNextBtn.onclick = () => {
+                        closeModals();
+                        stopTrainAtNextBuilding();
                     };
                 }
             } else if (item.type === 'OFFICE_MAINFRAME') {
@@ -2048,6 +1716,121 @@
             }
         }
 
+        function openSandboxModal() {
+            GAME_STATE.modalOpen = true;
+            document.exitPointerLock();
+            const modal = document.getElementById('console-modal');
+            const body = document.getElementById('console-body');
+            modal.classList.remove('hidden');
+            document.getElementById('console-tag').textContent = 'SITE-19 // SANDBOX & SIMULATION SANDBOX';
+            document.getElementById('console-title').textContent = 'SANDBOX CONTROL PANEL [G]';
+
+            body.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <button id="sb-god" class="py-3 px-3 rounded-xl font-bold mono cursor-pointer ${GAME_STATE.godMode ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-white border border-slate-600'}">
+                        GOD MODE & MAX VITALS: ${GAME_STATE.godMode ? 'ON' : 'OFF'}
+                    </button>
+                    <button id="sb-rifle" class="py-3 px-3 rounded-xl font-bold mono bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer">
+                        GRANT PULSE RIFLE [4] & LVL-4 KEYCARD
+                    </button>
+                    <button id="sb-breach" class="py-3 px-3 rounded-xl font-bold mono bg-red-600 hover:bg-red-500 text-white cursor-pointer">
+                        TRIGGER BREACH & ROAMING SCPS
+                    </button>
+                    <button id="sb-fix-train" class="py-3 px-3 rounded-xl font-bold mono bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">
+                        REPAIR MONORAIL TRAIN
+                    </button>
+                    <button id="sb-summon-173" class="py-3 px-3 rounded-xl font-bold mono bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">
+                        SUMMON SCP-173 NEARBY
+                    </button>
+                    <button id="sb-summon-096" class="py-3 px-3 rounded-xl font-bold mono bg-rose-500 hover:bg-rose-400 text-white cursor-pointer">
+                        SUMMON SCP-096 (FACE EXPOSED)
+                    </button>
+                    <button id="sb-summon-049" class="py-3 px-3 rounded-xl font-bold mono bg-indigo-500 hover:bg-indigo-400 text-white cursor-pointer">
+                        SUMMON SCP-049 NEARBY
+                    </button>
+                    <button id="sb-summon-mtf" class="py-3 px-3 rounded-xl font-bold mono bg-teal-400 hover:bg-teal-300 text-slate-950 cursor-pointer">
+                        DEPLOY MTF SQUAD HERE
+                    </button>
+                </div>
+                <div class="pt-2 border-t border-slate-800">
+                    <div class="mono text-[11px] text-slate-400 mb-2">QUICK TELEPORT TO BUILDING:</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mono text-[11px]">
+                        ${STATIONS.map(st => `
+                            <button class="sb-tp-btn py-2 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white cursor-pointer" data-z="${st.z}">
+                                ${st.name}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('sb-god').onclick = () => {
+                GAME_STATE.godMode = !GAME_STATE.godMode;
+                GAME_STATE.health = 100;
+                GAME_STATE.sanity = 100;
+                GAME_STATE.stamina = 100;
+                openSandboxModal();
+            };
+            document.getElementById('sb-rifle').onclick = () => {
+                GAME_STATE.bunkerWeaponClaimed = true;
+                GAME_STATE.clearance = 4;
+                updateHUD();
+                pushNotification('Sandbox: Granted Tactical Pulse Rifle [4] & Level 4 Clearance!', 'success');
+            };
+            document.getElementById('sb-breach').onclick = () => {
+                closeModals();
+                triggerContainmentBreach();
+            };
+            document.getElementById('sb-fix-train').onclick = () => {
+                GAME_STATE.trainBrokenByAnomaly = false;
+                pushNotification('Sandbox: Monorail Train repaired and operational!', 'success');
+            };
+            document.getElementById('sb-summon-173').onclick = () => {
+                if (scp173Mesh) {
+                    scp173Mesh.position.set(player.pos.x + 6, 0, player.pos.z);
+                    pushNotification('Sandbox: SCP-173 spawned nearby!', 'warn');
+                }
+                closeModals();
+            };
+            document.getElementById('sb-summon-096').onclick = () => {
+                if (scp096Mesh) {
+                    scp096Mesh.position.set(player.pos.x + 7, 0, player.pos.z);
+                    GAME_STATE.scp096FaceExposed = true;
+                    GAME_STATE.scp096CycleTimer = 10;
+                    if (scp096ArmL && scp096ArmR) {
+                        scp096ArmL.rotation.z = -0.35;
+                        scp096ArmR.rotation.z = -0.35;
+                    }
+                    if (scp096FaceGlow) scp096FaceGlow.material.opacity = 0.75;
+                    pushNotification('Sandbox: SCP-096 spawned with face uncovered!', 'danger');
+                }
+                closeModals();
+            };
+            document.getElementById('sb-summon-049').onclick = () => {
+                if (scp049Mesh) {
+                    scp049Mesh.position.set(player.pos.x + 6, 0, player.pos.z);
+                    pushNotification('Sandbox: SCP-049 spawned nearby!', 'warn');
+                }
+                closeModals();
+            };
+            document.getElementById('sb-summon-mtf').onclick = () => {
+                mtfUnits.forEach((u, idx) => {
+                    u.group.visible = true;
+                    u.basePos.set(player.pos.x - 3, 0, player.pos.z + (idx - 1) * 3);
+                    u.group.position.copy(u.basePos);
+                });
+                pushNotification('Sandbox: MTF Nu-7 squad deployed to your position!', 'info');
+                closeModals();
+            };
+            body.querySelectorAll('.sb-tp-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const tz = parseFloat(btn.dataset.z);
+                    player.pos.set(-14, 1.72, tz);
+                    closeModals();
+                };
+            });
+        }
+
         function closeModals() {
             GAME_STATE.modalOpen = false;
             document.getElementById('console-modal').classList.add('hidden');
@@ -2065,6 +1848,34 @@
                     return true;
                 }
             }
+
+            // Enforce closed SCP chamber blast doors dynamically
+            for (const key in blastDoors) {
+                const d = blastDoors[key];
+                if (!d.isOpen && d.collider) {
+                    const c = d.collider;
+                    if (nx + r > c.minX && nx - r < c.maxX && nz + r > c.minZ && nz - r < c.maxZ) {
+                        return true;
+                    }
+                }
+            }
+
+            // Enforce closed Monorail Train doors dynamically
+            if (!train.doorsOpen && train.doorColliders) {
+                for (let i = 0; i < train.doorColliders.length; i++) {
+                    const dc = train.doorColliders[i];
+                    const dx = dc.side === 'W' ? train.pos.x - 1.78 : train.pos.x + 1.78;
+                    const dz = train.pos.z + dc.zOffset;
+                    const minX = dx - 0.25;
+                    const maxX = dx + 0.25;
+                    const minZ = dz - 1.9;
+                    const maxZ = dz + 1.9;
+                    if (nx + r > minX && nx - r < maxX && nz + r > minZ && nz - r < maxZ) {
+                        return true;
+                    }
+                }
+            }
+
             return nx < -43.5 || nx > 39 || nz < -132 || nz > 160;
         }
 
@@ -2097,13 +1908,21 @@
 
             document.getElementById('start-btn').onclick = () => {
                 GAME_STATE.quality = document.getElementById('gfx-quality').value;
+                GAME_STATE.sandboxMode = document.getElementById('start-sandbox-chk').checked;
                 GAME_STATE.started = true;
+                if (GAME_STATE.sandboxMode) {
+                    GAME_STATE.bunkerWeaponClaimed = true;
+                    GAME_STATE.clearance = 4;
+                }
                 audio.init();
                 document.getElementById('start-screen').classList.add('hidden');
                 document.getElementById('hud').classList.remove('hidden');
                 buildFacility();
                 updateHUD();
                 canvas.requestPointerLock();
+                if (GAME_STATE.sandboxMode) {
+                    pushNotification('SANDBOX MODE ACTIVE: Press [G] anytime to spawn SCPs, toggle God Mode, or teleport!', 'info');
+                }
             };
 
             document.getElementById('resume-btn').onclick = () => {
@@ -2183,29 +2002,33 @@
                         GAME_STATE.flashlightOn = !GAME_STATE.flashlightOn;
                         flashlight.visible = GAME_STATE.flashlightOn;
                         audio.tone(920, 0.04);
+                    } else if (e.code === 'KeyG') {
+                        openSandboxModal();
                     } else if (e.code === 'KeyT') {
                         const nearSt = getNearestStationIndex();
                         dispatchTrain(nearSt);
                     } else if (e.code === 'KeyB') {
                         triggerBlink();
-                    } else if (inTrain && !train.moving && ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'].includes(e.code)) {
-                        const destIdx = parseInt(e.code.replace('Digit', ''), 10) - 1;
-                        dispatchTrain(destIdx);
+                    } else if (e.code === 'KeyO' && inTrain) {
+                        setTrainDoors(true);
+                    } else if (e.code === 'KeyC' && inTrain) {
+                        setTrainDoors(false);
+                    } else if (e.code === 'KeyN' && inTrain) {
+                        stopTrainAtNextBuilding();
                     } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
                         const slot = parseInt(e.code.replace('Digit', ''), 10);
-                        if (slot === 4 && !GAME_STATE.bunkerWeaponClaimed) {
-                            pushNotification('Claim the Tactical Pulse Rifle from the Safety Bunker Armory first!', 'warn');
-                            return;
+                        if (inTrain) {
+                            if (e.altKey) {
+                                equipHotbarSlot(slot);
+                            } else if (!train.moving) {
+                                dispatchTrain(slot - 1);
+                            }
+                        } else {
+                            equipHotbarSlot(slot);
                         }
-                        GAME_STATE.equippedSlot = slot;
-                        [1, 2, 3, 4].forEach(i => {
-                            const el = document.getElementById(`slot-${i}`);
-                            if (!el) return;
-                            el.className = i === slot
-                                ? 'px-3 py-1.5 rounded-lg border border-amber-500 bg-amber-500/20 mono text-xs text-white'
-                                : 'px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/80 mono text-xs text-slate-400';
-                        });
-                        document.getElementById('scanner-hud').classList.toggle('hidden', slot !== 2);
+                    } else if (inTrain && !train.moving && ['Digit5', 'Digit6'].includes(e.code)) {
+                        const destIdx = parseInt(e.code.replace('Digit', ''), 10) - 1;
+                        dispatchTrain(destIdx);
                     } else if (e.code === 'KeyE' && activeInteractable) {
                         openConsole(activeInteractable);
                     } else if (e.code === 'Space' && player.onGround) {
@@ -2236,6 +2059,22 @@
                     dispatchTrain(idx);
                 };
             });
+
+            const cabinDoorsBtn = document.getElementById('cabin-toggle-doors-btn');
+            if (cabinDoorsBtn) {
+                cabinDoorsBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    setTrainDoors(!train.doorsOpen);
+                };
+            }
+
+            const cabinStopNextBtn = document.getElementById('cabin-stop-next-btn');
+            if (cabinStopNextBtn) {
+                cabinStopNextBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    stopTrainAtNextBuilding();
+                };
+            }
         }
 
         let lastTime = performance.now();
@@ -2247,7 +2086,7 @@
             if (!GAME_STATE.started || !scene) return;
             const t = now * 0.001;
 
-            if (!GAME_STATE.paused && !GAME_STATE.modalOpen && !GAME_STATE.breachTriggered) {
+            if (!GAME_STATE.paused && !GAME_STATE.modalOpen && !GAME_STATE.breachTriggered && !GAME_STATE.sandboxMode) {
                 GAME_STATE.shiftTimer -= dt;
                 if (GAME_STATE.shiftTimer <= 0) {
                     triggerContainmentBreach();
@@ -2420,35 +2259,48 @@
                     GAME_STATE.scp096CycleTimer -= dt;
                     if (GAME_STATE.scp096CycleTimer <= 0) {
                         GAME_STATE.scp096FaceExposed = !GAME_STATE.scp096FaceExposed;
-                        GAME_STATE.scp096CycleTimer = GAME_STATE.scp096FaceExposed ? 5.5 : 8.5;
+                        GAME_STATE.scp096CycleTimer = GAME_STATE.scp096FaceExposed ? 7.5 : 6.0;
                         if (scp096ArmL && scp096ArmR) {
-                            scp096ArmL.rotation.z = GAME_STATE.scp096FaceExposed ? -0.25 : 0.72;
-                            scp096ArmR.rotation.z = GAME_STATE.scp096FaceExposed ? -0.25 : 0.72;
+                            scp096ArmL.rotation.z = GAME_STATE.scp096FaceExposed ? -0.35 : 0.72;
+                            scp096ArmR.rotation.z = GAME_STATE.scp096FaceExposed ? -0.35 : 0.72;
                         }
                         if (scp096FaceGlow) {
-                            scp096FaceGlow.material.opacity = GAME_STATE.scp096FaceExposed ? 0.65 : 0.0;
+                            scp096FaceGlow.material.opacity = GAME_STATE.scp096FaceExposed ? 0.72 : 0.0;
                         }
-                        if (GAME_STATE.scp096FaceExposed && player.pos.distanceTo(scp096Mesh.position) < 28) {
+                        if (GAME_STATE.scp096FaceExposed && player.pos.distanceTo(scp096Mesh.position) < 34) {
                             pushNotification('WARNING: SCP-096 uncovered its face! Look away immediately!', 'warn');
                         }
                     }
 
+                    // If SCP-096 is near the player or an MTF NPC during a breach, it uncovers its face so you can actually see it!
+                    if (GAME_STATE.breachTriggered && !GAME_STATE.scp096FaceExposed && !GAME_STATE.scp096EnragedTarget) {
+                        if (player.pos.distanceTo(scp096Mesh.position) < 16) {
+                            GAME_STATE.scp096FaceExposed = true;
+                            GAME_STATE.scp096CycleTimer = 7.5;
+                            if (scp096ArmL && scp096ArmR) {
+                                scp096ArmL.rotation.z = -0.35;
+                                scp096ArmR.rotation.z = -0.35;
+                            }
+                            if (scp096FaceGlow) scp096FaceGlow.material.opacity = 0.72;
+                        }
+                    }
+
                     if (GAME_STATE.scp096FaceExposed) {
-                        if (!GAME_STATE.isBlinking && hasLineOfSight(player.pos, scp096Mesh.position, playerLookVec, 28, 0.42)) {
+                        if (!GAME_STATE.isBlinking && hasLineOfSight(player.pos, scp096Mesh.position, playerLookVec, 34, 0.35)) {
                             if (GAME_STATE.scp096EnragedTarget !== 'PLAYER') {
                                 GAME_STATE.scp096EnragedTarget = 'PLAYER';
-                                GAME_STATE.scp096RageTimer = 14;
+                                GAME_STATE.scp096RageTimer = 16;
                                 audio.tone(680, 0.4, 'sawtooth', 0.28);
                                 pushNotification('YOU SAW SCP-096\'S FACE! IT IS CHASING YOU!', 'danger');
                             } else {
-                                GAME_STATE.scp096RageTimer = 14;
+                                GAME_STATE.scp096RageTimer = 16;
                             }
                         } else if (!GAME_STATE.scp096EnragedTarget) {
                             for (let m = 0; m < mtfUnits.length; m++) {
                                 const npc = mtfUnits[m];
-                                if (npc.group.visible && hasLineOfSight(npc.group.position, scp096Mesh.position, null, 24, -1)) {
+                                if (npc.group.visible && hasLineOfSight(npc.group.position, scp096Mesh.position, null, 28, -1)) {
                                     GAME_STATE.scp096EnragedTarget = npc;
-                                    GAME_STATE.scp096RageTimer = 12;
+                                    GAME_STATE.scp096RageTimer = 14;
                                     pushNotification('An MTF Guard saw SCP-096\'s face and is being chased!', 'warn');
                                     break;
                                 }
@@ -2458,20 +2310,43 @@
                 }
 
                 if (GAME_STATE.breachTriggered && !GAME_STATE.gameEnded) {
+                    const moveRoamingEntity = (mesh, key, speedVal) => {
+                        GAME_STATE.wanderTimers[key] -= dt;
+                        if (GAME_STATE.wanderTimers[key] <= 0) {
+                            GAME_STATE.wanderTimers[key] = 2.5 + Math.random() * 3.0;
+                            const ang = Math.random() * Math.PI * 2;
+                            GAME_STATE.wanderDirs[key].set(Math.cos(ang), 0, Math.sin(ang));
+                        }
+                        const dVec = GAME_STATE.wanderDirs[key];
+                        const nx = mesh.position.x + dVec.x * speedVal * dt;
+                        const nz = mesh.position.z + dVec.z * speedVal * dt;
+                        if (!checkCollision(nx, nz) && nx > -41 && nx < 36 && nz > -126 && nz < 152) {
+                            mesh.position.x = nx;
+                            mesh.position.z = nz;
+                            mesh.lookAt(nx + dVec.x, 0, nz + dVec.z);
+                        } else {
+                            GAME_STATE.wanderTimers[key] = 0;
+                        }
+                    };
+
                     if (scp173Mesh) {
                         const d173 = player.pos.distanceTo(scp173Mesh.position);
-                        const inPlayerVLOS = !GAME_STATE.isBlinking && hasLineOfSight(player.pos, scp173Mesh.position, playerLookVec, 32, 0.32);
-                        if (!inPlayerVLOS && d173 > 2.0 && d173 < 28) {
-                            const toPlayer = new THREE.Vector3().subVectors(player.pos, scp173Mesh.position);
-                            toPlayer.y = 0;
-                            toPlayer.normalize();
-                            const stepX = scp173Mesh.position.x + toPlayer.x * dt * 4.6;
-                            const stepZ = scp173Mesh.position.z + toPlayer.z * dt * 4.6;
-                            if (!checkCollision(stepX, stepZ)) {
-                                scp173Mesh.position.x = stepX;
-                                scp173Mesh.position.z = stepZ;
+                        const inPlayerVLOS = !GAME_STATE.isBlinking && hasLineOfSight(player.pos, scp173Mesh.position, playerLookVec, 34, 0.32);
+                        if (!inPlayerVLOS) {
+                            if (d173 > 2.0 && d173 < 32) {
+                                const toPlayer = new THREE.Vector3().subVectors(player.pos, scp173Mesh.position);
+                                toPlayer.y = 0;
+                                toPlayer.normalize();
+                                const stepX = scp173Mesh.position.x + toPlayer.x * dt * 4.8;
+                                const stepZ = scp173Mesh.position.z + toPlayer.z * dt * 4.8;
+                                if (!checkCollision(stepX, stepZ)) {
+                                    scp173Mesh.position.x = stepX;
+                                    scp173Mesh.position.z = stepZ;
+                                }
+                                scp173Mesh.lookAt(player.pos.x, 0, player.pos.z);
+                            } else {
+                                moveRoamingEntity(scp173Mesh, 'scp173', 3.4);
                             }
-                            scp173Mesh.lookAt(player.pos.x, 0, player.pos.z);
                         }
                         if (!inPlayerVLOS && d173 < 2.5 && GAME_STATE.attackCooldown <= 0) {
                             GAME_STATE.attackCooldown = 1.6;
@@ -2479,50 +2354,48 @@
                         }
                     }
 
-                    if (scp096Mesh && GAME_STATE.scp096EnragedTarget) {
-                        const targetObjPos = GAME_STATE.scp096EnragedTarget === 'PLAYER'
-                            ? player.pos
-                            : GAME_STATE.scp096EnragedTarget.group.position;
-                        const d096 = targetObjPos.distanceTo(scp096Mesh.position);
-                        if (d096 > 2.2) {
-                            const dir96 = new THREE.Vector3().subVectors(targetObjPos, scp096Mesh.position);
-                            dir96.y = 0;
-                            dir96.normalize();
-                            scp096Mesh.position.x += dir96.x * dt * 5.2;
-                            scp096Mesh.position.z += dir96.z * dt * 5.2;
-                            scp096Mesh.lookAt(targetObjPos.x, 0, targetObjPos.z);
-                        }
-                        if (GAME_STATE.scp096EnragedTarget === 'PLAYER' && d096 < 2.7 && GAME_STATE.attackCooldown <= 0) {
-                            GAME_STATE.attackCooldown = 1.4;
-                            damagePlayer(30, 'SCP-096 (Face Seen)');
-                        }
-                    }
-
                     if (scp096Mesh) {
-                        const d096 = player.pos.distanceTo(scp096Mesh.position);
-                        if (d096 > 2.4 && d096 < 26) {
-                            const dir96 = new THREE.Vector3().subVectors(player.pos, scp096Mesh.position);
-                            dir96.y = 0;
-                            dir96.normalize();
-                            scp096Mesh.position.x += dir96.x * dt * 3.8;
-                            scp096Mesh.position.z += dir96.z * dt * 3.8;
-                            scp096Mesh.lookAt(player.pos.x, 0, player.pos.z);
-                        }
-                        if (d096 < 2.8 && GAME_STATE.attackCooldown <= 0) {
-                            GAME_STATE.attackCooldown = 1.5;
-                            damagePlayer(28, 'SCP-096');
+                        if (GAME_STATE.scp096EnragedTarget) {
+                            const targetObjPos = GAME_STATE.scp096EnragedTarget === 'PLAYER'
+                                ? player.pos
+                                : GAME_STATE.scp096EnragedTarget.group.position;
+                            const d096 = targetObjPos.distanceTo(scp096Mesh.position);
+                            if (d096 > 2.2) {
+                                const dir96 = new THREE.Vector3().subVectors(targetObjPos, scp096Mesh.position);
+                                dir96.y = 0;
+                                dir96.normalize();
+                                const nx = scp096Mesh.position.x + dir96.x * dt * 5.6;
+                                const nz = scp096Mesh.position.z + dir96.z * dt * 5.6;
+                                if (!checkCollision(nx, nz)) {
+                                    scp096Mesh.position.x = nx;
+                                    scp096Mesh.position.z = nz;
+                                }
+                                scp096Mesh.lookAt(targetObjPos.x, 0, targetObjPos.z);
+                            }
+                            if (GAME_STATE.scp096EnragedTarget === 'PLAYER' && d096 < 2.7 && GAME_STATE.attackCooldown <= 0) {
+                                GAME_STATE.attackCooldown = 1.4;
+                                damagePlayer(30, 'SCP-096 (Face Seen)');
+                            }
+                        } else {
+                            moveRoamingEntity(scp096Mesh, 'scp096', 2.8);
                         }
                     }
 
                     if (scp049Mesh) {
                         const d049 = player.pos.distanceTo(scp049Mesh.position);
-                        if (d049 > 2.2 && d049 < 22) {
+                        if (d049 > 2.2 && d049 < 24) {
                             const dir49 = new THREE.Vector3().subVectors(player.pos, scp049Mesh.position);
                             dir49.y = 0;
                             dir49.normalize();
-                            scp049Mesh.position.x += dir49.x * dt * 2.2;
-                            scp049Mesh.position.z += dir49.z * dt * 2.2;
+                            const nx = scp049Mesh.position.x + dir49.x * dt * 2.5;
+                            const nz = scp049Mesh.position.z + dir49.z * dt * 2.5;
+                            if (!checkCollision(nx, nz)) {
+                                scp049Mesh.position.x = nx;
+                                scp049Mesh.position.z = nz;
+                            }
                             scp049Mesh.lookAt(player.pos.x, 0, player.pos.z);
+                        } else {
+                            moveRoamingEntity(scp049Mesh, 'scp049', 2.4);
                         }
                         if (d049 < 2.5 && GAME_STATE.attackCooldown <= 0) {
                             GAME_STATE.attackCooldown = 1.8;
@@ -2530,6 +2403,9 @@
                         }
                     }
 
+                    if (rogueSaboteurMesh && rogueSaboteurMesh.visible) {
+                rogueSaboteurMesh.position.y = 0.36 + Math.sin(t * 4) * 0.14;
+            }
                     if (rogueSaboteurMesh && rogueSaboteurMesh.visible) {
                         const dSab = player.pos.distanceTo(rogueSaboteurMesh.position);
                         if (dSab < 2.7 && GAME_STATE.attackCooldown <= 0) {
