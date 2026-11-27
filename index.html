@@ -1578,12 +1578,6 @@
             document.getElementById('train-status-text').textContent = 'SCP-049, SCP-173 & SCP-096 NEUTRALIZED — ESCAPING INTO THE REAL WORLD!';
             pushNotification('SCP-049, SCP-173, and SCP-096 are all neutralized! Train escaping into the real world!', 'success');
         }
-            player.onTrain = true;
-            audio.trainHorn();
-            document.getElementById('train-banner').classList.remove('hidden');
-            document.getElementById('train-status-text').textContent = 'NONSTOP ESCAPE RUN ENGAGED — CROSSING BLDG 6 / BUNKER TRIGGERS ANOMALY CHASE!';
-            pushNotification('Nonstop escape train launched! Use [4] + Left Click to neutralize chasing SCPs after Building 6!', 'success');
-        }
 
         function equipHotbarSlot(slot) {
             if (slot === 4 && !GAME_STATE.bunkerWeaponClaimed && !GAME_STATE.sandboxMode) {
