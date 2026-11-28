@@ -33,6 +33,20 @@
             position: fixed; inset: 0; background: #000; z-index: 15;
             pointer-events: none; opacity: 0; transition: opacity 0.07s linear;
         }
+        #escape-flash-overlay {
+            position: fixed; inset: 0; z-index: 16; pointer-events: none;
+            opacity: 0; background: radial-gradient(circle at center, rgba(255,255,255,0.92) 0%, rgba(125,211,252,0.45) 55%, rgba(16,185,129,0.2) 100%);
+            transition: opacity 0.25s ease;
+        }
+        #escape-cinema-banner {
+            position: fixed; top: 14%; left: 50%; transform: translateX(-50%);
+            z-index: 25; pointer-events: none; opacity: 0;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        #escape-cinema-banner.active {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-6px);
+        }
         #anomaly-static {
             position: fixed; inset: 0; pointer-events: none; z-index: 7;
             opacity: 0; mix-blend-mode: screen;
@@ -52,6 +66,12 @@
     <canvas id="game-canvas"></canvas>
     <div id="anomaly-static"></div>
     <div id="blink-curtain"></div>
+    <div id="escape-flash-overlay"></div>
+    <div id="escape-cinema-banner" class="bg-slate-950/90 border-2 border-emerald-400 rounded-2xl px-7 py-4 text-center shadow-2xl backdrop-blur-md">
+        <div class="mono text-xs text-emerald-300 tracking-widest uppercase">PERIMETER BREACHED // SUNLIGHT DETECTED</div>
+        <div class="text-xl md:text-2xl font-bold text-white mt-1">ESCAPING SITE-19 INTO THE REAL WORLD</div>
+        <div id="escape-cinema-sub" class="mono text-xs text-sky-200 mt-1">MONORAIL SURGING FORWARD AT FULL THROTTLE...</div>
+    </div>
     <div id="vignette-overlay" class="crt-vignette"></div>
     <div class="scanlines"></div>
 
@@ -360,9 +380,9 @@
     <div id="victory-screen" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/92 backdrop-blur-md p-4">
         <div class="max-w-xl w-full bg-slate-950 border-2 border-emerald-500 rounded-2xl p-8 text-center shadow-2xl space-y-4">
             <div class="mono text-xs text-emerald-400 tracking-widest uppercase animate-bounce">SITE-19 PERIMETER BREACHED // REAL-WORLD EXTRACTION COMPLETE</div>
-            <h2 class="text-3xl font-bold text-white animate-pulse">YOU ESCAPED SITE-19!</h2>
+            <h2 class="text-3xl font-bold text-white animate-pulse">YOU WIN!</h2>
             <p class="text-sm text-slate-300 leading-relaxed">
-                The monorail broke out of Site-19 into daylight, all pursuing anomalies were neutralized, and you successfully escaped into the real world.
+                After 10 seconds of full-throttle monorail escape, you broke out of Site-19 into daylight and escaped into the real world.
             </p>
             <div id="victory-stats" class="bg-slate-900 border border-slate-800 rounded-xl p-4 mono text-xs text-emerald-300 space-y-1"></div>
             <button id="restart-win-btn" class="w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold mono text-sm rounded-xl cursor-pointer">
@@ -1575,6 +1595,18 @@
             if (cavernCeilingMat) cavernCeilingMat.opacity = 0.05;
             hemiLight.color.setHex(0xfffbeb);
             hemiLight.intensity = 1.9;
+            audio.tone(523.25, 0.22, 'triangle', 0.22);
+            setTimeout(() => audio.tone(659.25, 0.25, 'triangle', 0.22), 140);
+            setTimeout(() => audio.tone(783.99, 0.35, 'triangle', 0.25), 280);
+            const flashEl = document.getElementById('escape-flash-overlay');
+            const cinemaEl = document.getElementById('escape-cinema-banner');
+            if (flashEl) {
+                flashEl.style.opacity = '0.85';
+                setTimeout(() => { flashEl.style.opacity = '0'; }, 420);
+            }
+            if (cinemaEl) {
+                cinemaEl.classList.add('active');
+            }
             document.getElementById('train-status-text').textContent = 'SCP-049, SCP-173 & SCP-096 NEUTRALIZED — ESCAPING INTO THE REAL WORLD!';
             pushNotification('SCP-049, SCP-173, and SCP-096 are all neutralized! Train escaping into the real world!', 'success');
         }
@@ -2563,69 +2595,46 @@
             });
 
             if (GAME_STATE.escapeSequenceActive && !GAME_STATE.gameEnded) {
-                if (!GAME_STATE.bunkerChaseStarted && train.pos.z >= STATIONS[5].z) {
-                    GAME_STATE.bunkerChaseStarted = true;
-                    GAME_STATE.breachTriggered = true;
-                    [scp173Mesh, scp096Mesh, scp049Mesh].forEach((m, idx) => {
-                        if (m) {
-                            m.visible = true;
-                            m.position.set((idx - 1) * 4, 0, train.pos.z - 12);
-                        }
-                    });
-                    if (rogueSaboteurMesh) {
-                        rogueSaboteurMesh.visible = true;
-                        rogueSaboteurMesh.position.set(2.5, 0.36, train.pos.z - 10);
-                    }
-                    pushNotification('CROSSED BLDG 6 / BUNKER! Anomalies chasing train — shoot with [4] + Click!', 'danger');
-                }
-
-                if (GAME_STATE.bunkerChaseStarted && !GAME_STATE.allScpsNeutralized) {
-                    const remaining = [
-                        { key: 'SCP-173', mesh: scp173Mesh, spd: 12.5 },
-                        { key: 'SCP-096', mesh: scp096Mesh, spd: 14.5 },
-                        { key: 'SCP-049', mesh: scp049Mesh, spd: 11.5 },
-                        { key: 'saboteur', mesh: rogueSaboteurMesh, spd: 13.0 }
-                    ].filter(item => item.mesh && item.mesh.visible && (GAME_STATE.scpHealth[item.key] || 0) > 0);
-
-                    remaining.forEach(item => {
-                        const dx = train.pos.x - item.mesh.position.x;
-                        const dz = train.pos.z - item.mesh.position.z;
-                        const dist = Math.hypot(dx, dz) || 1;
-                        item.mesh.position.x += (dx / dist) * item.spd * dt;
-                        item.mesh.position.z += (dz / dist) * item.spd * dt;
-                        item.mesh.lookAt(train.pos.x, item.mesh.position.y, train.pos.z);
-                        if (dist < 4.2 && GAME_STATE.attackCooldown <= 0) {
-                            GAME_STATE.attackCooldown = 1.4;
-                            damagePlayer(15, item.key);
-                        }
-                    });
-
-                    if (areCoreChaseScpsNeutralized()) {
-                        activateTrainRealWorldEscape();
-                    }
+                if (!GAME_STATE.allScpsNeutralized) {
+                    activateTrainRealWorldEscape();
                 }
 
                 const prevTrainZ = train.pos.z;
-                if (GAME_STATE.allScpsNeutralized) {
-                    GAME_STATE.winAnimationTimer += dt;
-                    train.speed = Math.min(28, train.speed + dt * 10);
-                    const stepZ = train.speed * dt;
-                    train.pos.z += stepZ;
-                    train.group.position.copy(train.pos);
-                    if (isPlayerInTrain()) {
-                        player.pos.z += stepZ;
+                GAME_STATE.winAnimationTimer += dt;
+                const winDuration = 10.0;
+                const winProgress = Math.min(1, GAME_STATE.winAnimationTimer / winDuration);
+                train.speed = 16 + winProgress * 22;
+                const stepZ = train.speed * dt;
+                train.pos.z += stepZ;
+                // Subtle high-speed surge & camera roll/fov celebration during 10-second breakout animation
+                train.group.position.set(train.pos.x + Math.sin(t * 28) * 0.035, train.pos.y, train.pos.z);
+                if (isPlayerInTrain() && Math.abs(player.pos.z - prevTrainZ) < 6.2) {
+                    player.pos.z += stepZ;
+                }
+                if (camera) {
+                    camera.fov = 72 + Math.sin(winProgress * Math.PI) * 14;
+                    camera.rotation.z = Math.sin(t * 9) * 0.025 * (1 - winProgress * 0.5);
+                    camera.updateProjectionMatrix();
+                }
+                const cinemaSubEl = document.getElementById('escape-cinema-sub');
+                if (cinemaSubEl) {
+                    const remainingSec = Math.max(0, winDuration - GAME_STATE.winAnimationTimer).toFixed(1);
+                    cinemaSubEl.textContent = `MONORAIL SURGING FORWARD AT FULL THROTTLE... EXTRACTION IN ${remainingSec}s`;
+                }
+                const flashEl = document.getElementById('escape-flash-overlay');
+                if (flashEl && winProgress > 0.82) {
+                    flashEl.style.opacity = String(Math.min(0.95, (winProgress - 0.82) / 0.18));
+                }
+                if (!GAME_STATE.sandboxMode && GAME_STATE.winAnimationTimer >= winDuration) {
+                    if (camera) {
+                        camera.fov = 72;
+                        camera.rotation.z = 0;
+                        camera.updateProjectionMatrix();
                     }
-                    if (!GAME_STATE.sandboxMode && GAME_STATE.winAnimationTimer >= 2.6) {
-                        triggerWinGame();
-                    }
-                } else {
-                    train.speed = 13.5;
-                    const stepZ = train.speed * dt;
-                    train.pos.z += stepZ;
-                    train.group.position.copy(train.pos);
-                    if (isPlayerInTrain() && Math.abs(player.pos.z - prevTrainZ) < 6.2) {
-                        player.pos.z += stepZ;
-                    }
+                    if (flashEl) flashEl.style.opacity = '0';
+                    const cinemaEl = document.getElementById('escape-cinema-banner');
+                    if (cinemaEl) cinemaEl.classList.remove('active');
+                    triggerWinGame();
                 }
             } else if (train.moving) {
                 const targetZ = STATIONS[train.targetStation].z;
