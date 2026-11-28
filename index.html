@@ -444,6 +444,8 @@
             containmentAuditDone: false,
             gocCalibrationDone: false,
             ciSweepDone: false,
+            allTasksConfirmedAtOffice: false,
+            breachCountdownTimer: -1,
             partOverrideModule: false,
             partRelayCore: false,
             partHumeCell: false,
@@ -1481,8 +1483,8 @@
             const b4Done = GAME_STATE.containmentAuditDone;
             const b5Done = GAME_STATE.residencyChecked && GAME_STATE.bunkerPowerRouted;
 
-            if (b1Done && b2Done && b3Done && b4Done && b5Done) {
-                triggerContainmentBreach();
+            if (b1Done && b2Done && b3Done && b4Done && b5Done && !GAME_STATE.allTasksConfirmedAtOffice) {
+                pushNotification('All 5 building shift tasks done! Take the train back to 1. SCP Office to confirm completion.', 'info');
             }
         }
 
@@ -1861,10 +1863,18 @@
                     objText.textContent = 'BLDG 5 (RESIDENCY): Take the Monorail to Station 05 & Verify Residency Roster.';
                     targetPos = new THREE.Vector3(-18, 1.5, 85);
                     targetLabel = '5. RESIDENCY (ROSTER)';
-                } else {
-                    objText.textContent = 'BLDG 5 (RESIDENCY STORAGE): Route Emergency Power to trigger final shift check!';
+                } else if (!GAME_STATE.bunkerPowerRouted) {
+                    objText.textContent = 'BLDG 5 (RESIDENCY STORAGE): Route Emergency Power to complete Building 5!';
                     targetPos = new THREE.Vector3(-18, 1.5, 101);
                     targetLabel = '5. RESIDENCY (POWER RELAY)';
+                } else if (!GAME_STATE.allTasksConfirmedAtOffice) {
+                    objText.textContent = 'RETURN TO 1. SCP OFFICE: Ride the Monorail back & confirm all tasks at the Mainframe!';
+                    targetPos = new THREE.Vector3(-32, 1.5, -124);
+                    targetLabel = '1. SCP OFFICE (CONFIRM TASKS)';
+                } else {
+                    objText.textContent = 'ALL TASKS CONFIRMED! Standby — anomalous instability detected...';
+                    targetPos = new THREE.Vector3(-32, 1.5, -124);
+                    targetLabel = '1. SCP OFFICE (CONFIRMED)';
                 }
             } else if (!GAME_STATE.partOverrideModule) {
                 objText.textContent = `ESCAPE OBJECTIVE (${partsCount}/4 PARTS): Go to 1. SCP Office & collect Override Key Module.`;
@@ -1969,15 +1979,23 @@
                     };
                 }
             } else if (item.type === 'OFFICE_MAINFRAME') {
+                const allFiveReady = GAME_STATE.officeDataSynced && GAME_STATE.bunkerLockdownOverridden &&
+                    GAME_STATE.ciIntelDecrypted && GAME_STATE.gocDirectiveLogged && GAME_STATE.gocCalibrationDone &&
+                    GAME_STATE.containmentAuditDone && GAME_STATE.residencyChecked && GAME_STATE.bunkerPowerRouted;
+
                 document.getElementById('console-tag').textContent = '1. SCP OFFICE // DIRECTORATE TERMINAL';
-                document.getElementById('console-title').textContent = 'RESEARCH SHIFT & BREACH MAINFRAME';
+                document.getElementById('console-title').textContent = 'RESEARCH SHIFT & TASK CONFIRMATION MAINFRAME';
                 body.innerHTML = `
-                    <p class="text-xs text-slate-300 leading-relaxed">Sync shift research logs or trigger the containment breach simulation early.</p>
-                    <p class="text-xs text-slate-300 leading-relaxed">Sync shift research logs to complete Building 1 records.</p>
+                    <p class="text-xs text-slate-300 leading-relaxed">Sync Building 1 shift logs, and once all 5 buildings are complete, confirm full shift completion here.</p>
                     <div class="grid grid-cols-1 gap-3">
                         <button id="btn-sync-logs" class="py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold mono text-xs rounded-xl cursor-pointer">
                             ${GAME_STATE.officeDataSynced ? 'SHIFT LOGS SYNCED' : 'SYNC SHIFT LOGS (+45 XP)'}
                         </button>
+                        ${allFiveReady ? `
+                            <button id="btn-confirm-all-tasks" class="py-3 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold mono text-xs rounded-xl cursor-pointer">
+                                ${GAME_STATE.allTasksConfirmedAtOffice ? 'ALL SHIFT TASKS CONFIRMED' : 'CONFIRM ALL 5 BUILDING TASKS COMPLETED (+100 XP)'}
+                            </button>
+                        ` : ''}
                     </div>
                 `;
                 document.getElementById('btn-sync-logs').onclick = () => {
@@ -1988,6 +2006,18 @@
                         openConsole(item);
                     }
                 };
+                const confirmBtn = document.getElementById('btn-confirm-all-tasks');
+                if (confirmBtn) {
+                    confirmBtn.onclick = () => {
+                        if (!GAME_STATE.allTasksConfirmedAtOffice && !GAME_STATE.breachTriggered) {
+                            GAME_STATE.allTasksConfirmedAtOffice = true;
+                            GAME_STATE.breachCountdownTimer = 3.0;
+                            addXP(100, 'All 5 Building Shift Tasks Confirmed');
+                            pushNotification('All shift tasks confirmed at SCP Office! Warning: Containment destabilizing in 3 seconds...', 'warn');
+                            closeModals();
+                        }
+                    };
+                }
             } else if (item.type === 'BUNKER_OVERRIDE') {
                 document.getElementById('console-tag').textContent = '1. SCP OFFICE // EVACUATION ROUTING';
                 document.getElementById('console-title').textContent = 'SAFETY BUNKER LOCKDOWN OVERRIDE';
@@ -2376,19 +2406,32 @@
                 }
             }
 
-            // Solid barrier along closed side doors only (leaving front/rear ends & open doorways passable)
+            // Solid monorail walls, front/rear ends, corner posts, and closed side doors
+            const tx = train.pos.x;
+            const tz = train.pos.z;
+            const trainObstacles = [
+                // Front & rear end walls (Z = tz ± 6.0)
+                { minX: tx - 1.95, maxX: tx + 1.95, minZ: tz + 5.75, maxZ: tz + 6.25 },
+                { minX: tx - 1.95, maxX: tx + 1.95, minZ: tz - 6.25, maxZ: tz - 5.75 },
+                // Four corner wall posts (Z = tz ± 5.2)
+                { minX: tx - 1.95, maxX: tx - 1.62, minZ: tz - 5.95, maxZ: tz - 4.45 },
+                { minX: tx - 1.95, maxX: tx - 1.62, minZ: tz + 4.45, maxZ: tz + 5.95 },
+                { minX: tx + 1.62, maxX: tx + 1.95, minZ: tz - 5.95, maxZ: tz - 4.45 },
+                { minX: tx + 1.62, maxX: tx + 1.95, minZ: tz + 4.45, maxZ: tz + 5.95 }
+            ];
+
             if (!train.doorsOpen) {
-                const doorSegments = [
-                    { x: train.pos.x - 1.78, z: train.pos.z - 4.4 },
-                    { x: train.pos.x - 1.78, z: train.pos.z + 4.4 },
-                    { x: train.pos.x + 1.78, z: train.pos.z - 4.4 },
-                    { x: train.pos.x + 1.78, z: train.pos.z + 4.4 }
-                ];
-                for (let d = 0; d < doorSegments.length; d++) {
-                    const seg = doorSegments[d];
-                    if (nx + r > seg.x - 0.15 && nx - r < seg.x + 0.15 && nz + r > seg.z - 1.95 && nz - r < seg.z + 1.95) {
-                        return true;
-                    }
+                // Full solid West & East side walls when doors are closed
+                trainObstacles.push(
+                    { minX: tx - 1.95, maxX: tx - 1.62, minZ: tz - 6.0, maxZ: tz + 6.0 },
+                    { minX: tx + 1.62, maxX: tx + 1.95, minZ: tz - 6.0, maxZ: tz + 6.0 }
+                );
+            }
+
+            for (let t = 0; t < trainObstacles.length; t++) {
+                const ob = trainObstacles[t];
+                if (nx + r > ob.minX && nx - r < ob.maxX && nz + r > ob.minZ && nz - r < ob.maxZ) {
+                    return true;
                 }
             }
 
@@ -2651,6 +2694,14 @@
 
             if (!GAME_STATE.started || !scene) return;
             const t = now * 0.001;
+
+            if (!GAME_STATE.paused && !GAME_STATE.modalOpen && GAME_STATE.allTasksConfirmedAtOffice && !GAME_STATE.breachTriggered && GAME_STATE.breachCountdownTimer > 0) {
+                GAME_STATE.breachCountdownTimer -= dt;
+                if (GAME_STATE.breachCountdownTimer <= 0) {
+                    GAME_STATE.breachCountdownTimer = -1;
+                    triggerContainmentBreach();
+                }
+            }
 
             mtfUnits.forEach(u => {
                 if (u.group.visible) {
