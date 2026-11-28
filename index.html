@@ -24,9 +24,9 @@
             background: radial-gradient(circle at center, transparent 54%, rgba(0, 0, 0, 0.82) 100%);
         }
         .scanlines {
-            position: fixed; inset: 0; pointer-events: none z-index: 6;
+            position: fixed; inset: 0; pointer-events: none; z-index: 6;
             background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.16) 50%),
-                        linear-gradient(90deg, rgba(255, 0, 0, 0.025), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.025));
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.025), rgba(0, 255, 0, 0.01), rgba(0, 255, 0, 0.025));
             background-size: 100% 3px, 6px 100%;
         }
         #blink-curtain {
@@ -108,7 +108,7 @@
                 <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
                     <h2 class="mono font-bold uppercase tracking-wider text-sky-400 mb-3">Breach Objectives, Train Sabotage & Escape</h2>
                     <ul class="space-y-1.5 text-slate-300 leading-relaxed mb-3">
-                        <li>• Start in a calm shift, then a <strong class="text-red-400">Containment Breach</strong> hits and an <strong class="text-red-400">Anomaly Breaks the Monorail Train</strong>!</li>
+                        <li>• Complete all 5 building shift tasks and confirm at 1. SCP Office before the <strong class="text-red-400">Containment Breach</strong> begins!</li>
                         <li>• Collect <strong class="text-amber-300">4 Escape Parts</strong>, heal & grab the <strong>Tactical Pulse Rifle [4]</strong> in the Safety Bunker, install parts on the train, and launch the nonstop escape train or unlock the gate to <strong class="text-white">WIN</strong>.</li>
                     </ul>
                     <div class="grid grid-cols-2 gap-2 mono">
@@ -195,6 +195,7 @@
                     <div class="flex flex-wrap justify-center gap-2 mt-2 mono text-[10px]">
                         <button id="cabin-toggle-doors-btn" class="px-2.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-sky-500/50 text-sky-200 font-bold cursor-pointer">[O] TOGGLE DOORS</button>
                         <button id="cabin-stop-next-btn" class="px-2.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-200 font-bold cursor-pointer">[N] STOP AT NEXT BLDG</button>
+                        <button id="cabin-emergency-brake-btn" class="px-2.5 py-1.5 rounded bg-red-950 hover:bg-red-800 border border-red-500 text-red-200 font-bold cursor-pointer">[X] EMERGENCY BRAKE</button>
                         <button id="cabin-escape-launch-btn" class="px-2.5 py-1.5 rounded bg-emerald-950 hover:bg-emerald-800 border border-emerald-400/70 text-emerald-200 font-bold cursor-pointer">ESCAPE TRAIN</button>
                         <span class="px-2 py-1.5 text-slate-400">TRAIN HOTBAR: HOLD <strong>ALT + [1-4]</strong></span>
                     </div>
@@ -409,7 +410,6 @@
     <script>
         /**
          * SCP: SITE-19 // RESEARCHER & BREACH RESPONSE SIMULATION
-         * 5 Numbered Buildings + Safety Bunker on the Monorail Line
          */
 
         const GAME_STATE = {
@@ -443,7 +443,6 @@
             medkitClaimed: false,
             containmentAuditDone: false,
             gocCalibrationDone: false,
-            ciSweepDone: false,
             allTasksConfirmedAtOffice: false,
             breachCountdownTimer: -1,
             partOverrideModule: false,
@@ -453,7 +452,6 @@
             bunkerWeaponClaimed: false,
             partsInstalledOnTrain: false,
             escapeSequenceActive: false,
-            bunkerChaseStarted: false,
             allScpsNeutralized: false,
             winAnimationTimer: 0,
             escapeGateUnlocked: false,
@@ -462,31 +460,19 @@
             scanProgress: 0,
             attackCooldown: 0,
             fireCooldown: 0,
-            shiftTimer: 90,
             sandboxUnlocked: false,
             sandboxMode: false,
             godMode: false,
-            scp096FaceExposed: false,
-            scp096CycleTimer: 5.5,
-            scp096EnragedTarget: null,
-            scp096RageTimer: 0,
-            wanderTimers: { scp173: 0, scp096: 0, scp049: 0 },
-            wanderDirs: {
-                scp173: new THREE.Vector3(1, 0, 0),
-                scp096: new THREE.Vector3(1, 0, 0),
-                scp049: new THREE.Vector3(-1, 0, 0)
-            },
-            scpHealth: { 'SCP-173': 100, 'SCP-096': 100, 'SCP-049': 100, saboteur: 80 },
-            logs: []
+            scpHealth: { 'SCP-173': 100, 'SCP-096': 100, 'SCP-049': 100, saboteur: 80 }
         };
 
         const STATIONS = [
-            { id: 0, code: 'STN-01', name: '1. SCP OFFICE', z: -115, x: 0, color: '#f59e0b' },
-            { id: 1, code: 'STN-02', name: '2. CI OFFICE', z: -63, x: 0, color: '#10b981' },
-            { id: 2, code: 'STN-03', name: '3. GOC OFFICE', z: -11, x: 0, color: '#38bdf8' },
-            { id: 3, code: 'STN-04', name: '4. CONTAINMENT SECTOR', z: 41, x: 0, color: '#ef4444' },
-            { id: 4, code: 'STN-05', name: '5. RESIDENCY (APTS & STORAGE)', z: 93, x: 0, color: '#818cf8' },
-            { id: 5, code: 'STN-06', name: 'SAFETY BUNKER (EVACUATION)', z: 145, x: 0, color: '#2dd4bf' }
+            { id: 0, code: 'STN-01', name: '1. SCP OFFICE', z: -115, color: '#f59e0b' },
+            { id: 1, code: 'STN-02', name: '2. CI OFFICE', z: -63, color: '#10b981' },
+            { id: 2, code: 'STN-03', name: '3. GOC OFFICE', z: -11, color: '#38bdf8' },
+            { id: 3, code: 'STN-04', name: '4. CONTAINMENT SECTOR', z: 41, color: '#ef4444' },
+            { id: 4, code: 'STN-05', name: '5. RESIDENCY (APTS & STORAGE)', z: 93, color: '#818cf8' },
+            { id: 5, code: 'STN-06', name: 'SAFETY BUNKER (EVACUATION)', z: 145, color: '#2dd4bf' }
         ];
 
         const SCP_DATABASE = {
@@ -710,6 +696,7 @@
         const animatedObjects = [];
         const blastDoors = {};
         const mtfUnits = [];
+        const elevators = [];
         let scp173Mesh = null;
         let scp096Mesh = null;
         let scp049Mesh = null;
@@ -748,7 +735,6 @@
         const keys = {};
         let mouseDown = false;
         let activeInteractable = null;
-        let scanTargetId = null;
 
         function addBox(x, y, z, w, h, d, mat, collide = true) {
             const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -769,9 +755,9 @@
             return mesh;
         }
 
-        function addConsole(x, z, rotY, title, sub, type, data = null, color = 0xf59e0b, hiddenUntilBreach = false) {
+        function addConsole(x, z, rotY, title, sub, type, data = null, color = 0xf59e0b, hiddenUntilBreach = false, floorY = 0) {
             const g = new THREE.Group();
-            g.position.set(x, 0, z);
+            g.position.set(x, floorY, z);
             g.rotation.y = rotY;
             g.visible = !hiddenUntilBreach;
 
@@ -791,7 +777,7 @@
             g.add(scr);
 
             scene.add(g);
-            const entry = { position: new THREE.Vector3(x, 1.2, z), radius: 2.8, title, sub, type, data, mesh: g, hiddenUntilBreach };
+            const entry = { position: new THREE.Vector3(x, floorY + 1.2, z), radius: 2.8, title, sub, type, data, mesh: g, hiddenUntilBreach };
             interactables.push(entry);
             if (hiddenUntilBreach) {
                 escapePartConsoles.push(entry);
@@ -811,6 +797,68 @@
             pt.position.set(x, y - 0.35, z);
             scene.add(pt);
             return pt;
+        }
+
+        function addElevator(x, z0, groundY, topY, buildingLabel, steelMat) {
+            const shaftMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.5 });
+            const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, topY - groundY + 3.6, 3.2), shaftMat);
+            backWall.position.set(x - 1.45, groundY + (topY - groundY + 3.6) / 2, z0);
+            const sideA = new THREE.Mesh(new THREE.BoxGeometry(3.0, topY - groundY + 3.6, 0.25), shaftMat);
+            sideA.position.set(x, groundY + (topY - groundY + 3.6) / 2, z0 - 1.55);
+            const sideB = sideA.clone();
+            sideB.position.z = z0 + 1.55;
+            scene.add(backWall, sideA, sideB);
+
+            const cabGroup = new THREE.Group();
+            cabGroup.position.set(x, groundY, z0);
+            const cabFloor = new THREE.Mesh(
+                new THREE.BoxGeometry(2.7, 0.22, 2.8),
+                new THREE.MeshStandardMaterial({ color: 0x475569, emissive: 0x0ea5e9, emissiveIntensity: 0.2, metalness: 0.7, roughness: 0.3 })
+            );
+            cabFloor.position.y = 0.11;
+            const cabCeiling = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.2, 2.8), steelMat);
+            cabCeiling.position.y = 3.1;
+            const cabBack = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.1, 2.8), steelMat);
+            cabBack.position.set(-1.26, 1.55, 0);
+            const cabLight = new THREE.PointLight(0x7dd3fc, 1.4, 10);
+            cabLight.position.set(0, 2.75, 0);
+            cabGroup.add(cabFloor, cabCeiling, cabBack, cabLight);
+            scene.add(cabGroup);
+
+            const elev = {
+                x,
+                z: z0,
+                groundY,
+                topY,
+                currentY: groundY,
+                targetY: groundY,
+                moving: false,
+                cabGroup,
+                label: buildingLabel
+            };
+            elevators.push(elev);
+
+            interactables.push({
+                position: new THREE.Vector3(x + 0.4, groundY + 1.2, z0),
+                radius: 2.8,
+                title: `${buildingLabel} Elevator (1F ↔ 2F)`,
+                sub: 'Press [E] to Ride Between Floors',
+                type: 'ELEVATOR',
+                data: elev,
+                getY: () => elev.currentY + 1.2
+            });
+
+            interactables.push({
+                position: new THREE.Vector3(x + 0.4, topY + 1.2, z0),
+                radius: 2.8,
+                title: `${buildingLabel} Elevator (2F ↔ 1F)`,
+                sub: 'Press [E] to Ride Between Floors',
+                type: 'ELEVATOR',
+                data: elev,
+                getY: () => elev.currentY + 1.2
+            });
+
+            return elev;
         }
 
         function buildFacility() {
@@ -860,7 +908,6 @@
             cavernCeiling.position.set(0, 14, 20);
             scene.add(cavernCeiling);
 
-            // MONORAIL TRANSIT SPINE (X = 0, Z = -135 to +195)
             addBox(-1.1, 0.15, 30, 0.35, 0.3, 330, steelMat, false);
             addBox(1.1, 0.15, 30, 0.35, 0.3, 330, steelMat, false);
             for (let z = -130; z <= 190; z += 4) {
@@ -948,17 +995,14 @@
                 g.add(post);
             });
 
-            // Passenger seats along West & East sides of the monorail cabin
             const seatCushionMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5, metalness: 0.2 });
             const seatBackMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.4 });
             [-2.4, -0.8, 0.8, 2.4].forEach((sz, idx) => {
-                // West bench seat
                 const wCushion = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 1.15), seatCushionMat);
                 wCushion.position.set(-1.35, 0.52, sz);
                 const wBack = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.58, 1.15), seatBackMat);
                 wBack.position.set(-1.58, 0.82, sz);
 
-                // East bench seat
                 const eCushion = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 1.15), seatCushionMat);
                 eCushion.position.set(1.35, 0.52, sz);
                 const eBack = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.58, 1.15), seatBackMat);
@@ -1057,8 +1101,11 @@
             scene.add(plant);
             colliders.push({ minX: -11.5, maxX: -10.5, minZ: z0 - 11.5, maxZ: z0 - 10.5 });
 
+            addElevator(-12.5, z0 + 11, 0, 5.8, '1. SCP Office', steelMat);
+
             addConsole(-32, z0 - 9, Math.PI / 2, 'Directorate Mainframe', 'Sync Shift Logs (+45 XP)', 'OFFICE_MAINFRAME', null, 0xf59e0b);
             addConsole(-16, z0 - 4, 0, 'Breach Override Terminal', 'Authorize Bunker Override', 'BUNKER_OVERRIDE', null, 0xfbbf24);
+            addConsole(-26, z0 - 6, Math.PI / 2, '2F SCiPNET Archive Terminal', 'Boost Clearance & Sanity (+35 XP)', 'UPPER_FLOOR_TERMINAL', { label: '2F SCP Office Archive', xp: 35, sanity: 15 }, 0xfbbf24, false, 5.8);
             addConsole(-38, z0 + 6, Math.PI / 2, 'Escape Part #1 Safe', 'Collect Override Key Module', 'PART_1_SCP', null, 0x34d399, true);
         }
 
@@ -1087,6 +1134,8 @@
             const ciCrateMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.7, metalness: 0.3 });
             addBox(-41, 0.55, z0 + 11, 1.5, 1.1, 1.5, ciCrateMat);
             addBox(-41, 0.55, z0 + 9.2, 1.3, 1.1, 1.3, ciCrateMat);
+            addElevator(-12.5, z0 - 11, 0, 5.8, '2. CI Office', steelMat);
+            addConsole(-26, z0 + 4, Math.PI / 2, '2F CI Cipher Relay', 'Decrypt Upper Comms (+40 XP)', 'UPPER_FLOOR_TERMINAL', { label: '2F CI Cipher Relay', xp: 40, sanity: 10 }, 0x34d399, false, 5.8);
             addConsole(-28, z0 + 6, Math.PI / 2, 'CI Office Intel Desk', 'Decrypt Liaison Files (+70 XP)', 'CI_OFFICE_DESK', null, 0x10b981);
             addConsole(-39, z0 - 9, Math.PI / 2, 'Escape Part #2 Locker', 'Collect Encrypted Relay Core', 'PART_2_CI', null, 0x34d399, true);
         }
@@ -1126,6 +1175,8 @@
             addBox(-19, 0.45, z0 - 8, 3.2, 0.85, 1.5, steelMat);
             const gocCrateMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.65, metalness: 0.4 });
             addBox(-41, 0.6, z0 - 11, 1.6, 1.2, 1.6, gocCrateMat);
+            addElevator(-12.5, z0 + 11, 0, 5.8, '3. GOC Office', steelMat);
+            addConsole(-28, z0 - 5, Math.PI / 2, '2F GOC Hume Observatory', 'Log Upper Hume Telemetry (+40 XP)', 'UPPER_FLOOR_TERMINAL', { label: '2F GOC Hume Observatory', xp: 40, sanity: 15 }, 0x7dd3fc, false, 5.8);
             addConsole(-25, z0, Math.PI / 2, 'GOC Office Command Desk', 'Log Coalition Feed & Calibrate', 'GOC_OFFICE_DESK', null, 0x38bdf8);
             addConsole(-39, z0 + 9, Math.PI / 2, 'Escape Part #3 Crate', 'Collect Hume Stabilizer Cell', 'PART_3_GOC', null, 0x38bdf8, true);
         }
@@ -1364,6 +1415,9 @@
                 addBox(-39 + i * 2.4, 1.95, z0 + 12, 1.1, 1.0, 1.1, crateMat, false);
             }
 
+            addElevator(-12.5, z0 + 12, 0, 5.8, '5. Residency', steelMat);
+
+            addConsole(-26, z0 + 5, Math.PI / 2, '2F Residency Supply Kiosk', 'Restock Sanity & Vitals (+35 XP)', 'UPPER_FLOOR_TERMINAL', { label: '2F Residency Supply Kiosk', xp: 35, sanity: 20, health: 15 }, 0xa5b4fc, false, 5.8);
             addConsole(-18, z0 - 8, 0, 'Residency Locker & Roster', 'Check Quarters (+50 XP)', 'RESIDENCY_CONSOLE', null, 0x818cf8);
             addConsole(-18, z0 + 8, 0, 'Storage Room Power Relay', 'Route Bunker Power (+75 XP)', 'BUNKER_POWER', null, 0x2dd4bf);
             addConsole(-40, z0 + 7, Math.PI / 2, 'Escape Part #4 Cache', 'Collect Bunker Capacitor', 'PART_4_RES', null, 0x2dd4bf, true);
@@ -1395,6 +1449,8 @@
             colliders.push({ minX: -42, maxX: -40, minZ: z0 - 11, maxZ: z0 - 9 });
 
             addBox(-39, 0.55, z0 + 10, 1.6, 1.1, 1.3, steelMat);
+            addElevator(-12.5, z0 - 11, 0, 6.0, 'Safety Bunker', steelMat);
+            addConsole(-28, z0 + 4, Math.PI / 2, '2F Bunker Life-Support Core', 'Stabilize Bunker Grid (+45 XP)', 'UPPER_FLOOR_TERMINAL', { label: '2F Bunker Life-Support Core', xp: 45, sanity: 20, health: 20 }, 0x5eead4, false, 6.0);
             addConsole(-33, z0 + 7, 0, 'Bunker Med-Bay Locker', 'Heal Health & Sanity (+40 XP)', 'BUNKER_MEDKIT', null, 0x34d399);
             addConsole(-29, z0 + 7, 0, 'Bunker Armory Weapon Rack', 'Claim Tactical Pulse Rifle [4]', 'BUNKER_WEAPON', null, 0x38bdf8);
             addConsole(-24, z0, Math.PI / 2, 'Safety Bunker Blast Hatch', 'Seal Bunker & Power Escape Gate', 'BUNKER_SEAL', null, 0x2dd4bf);
@@ -1472,7 +1528,7 @@
             document.getElementById('breach-detail').textContent = 'ANOMALY SABOTAGED MONORAIL! 4 ESCAPE PART TERMINALS NOW ONLINE!';
             document.getElementById('vignette-overlay').classList.add('breach-pulse');
             audio.startBreachSiren();
-            pushNotification('CONTAINMENT BREACH! All 5 building shift tasks complete — Escape Part terminals are now active!', 'danger');
+            pushNotification('CONTAINMENT BREACH! Escape Part terminals are now active!', 'danger');
         }
 
         function checkPreBreachBuildingObjectivesComplete() {
@@ -1527,16 +1583,27 @@
             return Math.abs(player.pos.x - train.pos.x) < 1.92 && Math.abs(player.pos.z - train.pos.z) < 6.0;
         }
 
-        function sitOnTrainSeat(seat) {
-            if (!seat) return;
-            GAME_STATE.seatedOnTrain = true;
-            GAME_STATE.seatTargetPos = { localX: seat.localX, localZ: seat.localZ };
-            player.onTrain = true;
-            player.velY = 0;
-            player.onGround = true;
-            player.pos.set(train.pos.x + seat.localX, 1.82, train.pos.z + seat.localZ);
-            audio.tone(440, 0.08, 'sine', 0.15);
-            pushNotification(`Seated on ${seat.label}. Press [SPACE] to jump up!`, 'info');
+        function getActiveElevatorCab() {
+            for (let i = 0; i < elevators.length; i++) {
+                const ev = elevators[i];
+                if (Math.abs(player.pos.x - ev.x) < 1.55 && Math.abs(player.pos.z - ev.z) < 1.55 && Math.abs(player.pos.y - (ev.currentY + 1.72)) < 2.2) {
+                    return ev;
+                }
+            }
+            return null;
+        }
+
+        function triggerElevatorRide(ev) {
+            if (!ev) return;
+            if (ev.moving) {
+                pushNotification(`${ev.label} elevator is already moving...`, 'info');
+                return;
+            }
+            const goingUp = Math.abs(ev.currentY - ev.groundY) < Math.abs(ev.currentY - ev.topY);
+            ev.targetY = goingUp ? ev.topY : ev.groundY;
+            ev.moving = true;
+            audio.tone(goingUp ? 420 : 320, 0.16, 'sine', 0.18);
+            pushNotification(`${ev.label} elevator moving ${goingUp ? 'UP to Floor 2' : 'DOWN to Ground Floor'}...`, 'info');
         }
 
         function standUpFromTrainSeat() {
@@ -1585,9 +1652,26 @@
             pushNotification(`Stopping at next building: ${STATIONS[bestIdx].name}.`, 'success');
         }
 
-        function canLaunchEscapeTrain() {
-            const hasAll4 = GAME_STATE.partOverrideModule && GAME_STATE.partRelayCore && GAME_STATE.partHumeCell && GAME_STATE.partBunkerCapacitor;
-            return GAME_STATE.partsInstalledOnTrain || (hasAll4 && !GAME_STATE.trainBrokenByAnomaly) || (GAME_STATE.sandboxMode && GAME_STATE.partsInstalledOnTrain);
+        function engageEmergencyBrake() {
+            train.moving = false;
+            train.speed = 0;
+            GAME_STATE.escapeSequenceActive = false;
+            GAME_STATE.winAnimationTimer = 0;
+            let nearestIdx = 0;
+            let bestDist = Infinity;
+            STATIONS.forEach((st, idx) => {
+                const d = Math.abs(train.pos.z - st.z);
+                if (d < bestDist) {
+                    bestDist = d;
+                    nearestIdx = idx;
+                }
+            });
+            train.currentStation = nearestIdx;
+            train.targetStation = nearestIdx;
+            train.doorsOpen = true;
+            document.getElementById('train-banner').classList.add('hidden');
+            audio.tone(180, 0.25, 'sawtooth', 0.25);
+            pushNotification(`EMERGENCY BRAKE ENGAGED! Monorail stopped at Z=${train.pos.z.toFixed(1)}m (${STATIONS[nearestIdx].name}).`, 'warn');
         }
 
         function launchNonstopEscapeTrain() {
@@ -1598,13 +1682,11 @@
             GAME_STATE.partsInstalledOnTrain = true;
             GAME_STATE.trainBrokenByAnomaly = false;
             GAME_STATE.escapeSequenceActive = true;
-            GAME_STATE.bunkerChaseStarted = false;
             GAME_STATE.allScpsNeutralized = false;
             GAME_STATE.winAnimationTimer = 0;
-            GAME_STATE.scpHealth = { 'SCP-173': 100, 'SCP-096': 100, 'SCP-049': 100, saboteur: 80 };
             train.moving = true;
             train.doorsOpen = false;
-            train.speed = 13.5;
+            train.speed = 16;
             train.targetStation = 5;
             if (!isPlayerInTrain()) {
                 player.pos.set(train.pos.x, 2.18, train.pos.z);
@@ -1612,12 +1694,8 @@
             player.onTrain = true;
             audio.trainHorn();
             document.getElementById('train-banner').classList.remove('hidden');
-            document.getElementById('train-status-text').textContent = 'NONSTOP ESCAPE RUN ENGAGED — CROSSING BLDG 6 / BUNKER TRIGGERS ANOMALY CHASE!';
-            pushNotification('Nonstop escape train launched! Neutralize SCP-049, SCP-173, and SCP-096 with [4] + Click after Building 6!', 'success');
-        }
-
-        function areCoreChaseScpsNeutralized() {
-            return ['SCP-049', 'SCP-173', 'SCP-096'].every(key => (GAME_STATE.scpHealth[key] || 0) <= 0);
+            document.getElementById('train-status-text').textContent = 'NONSTOP ESCAPE RUN ENGAGED — BREAKING OUT INTO DAYLIGHT!';
+            pushNotification('Nonstop escape train launched! Breaking out of Site-19!', 'success');
         }
 
         function activateTrainRealWorldEscape() {
@@ -1641,8 +1719,7 @@
             if (cinemaEl) {
                 cinemaEl.classList.add('active');
             }
-            document.getElementById('train-status-text').textContent = 'SCP-049, SCP-173 & SCP-096 NEUTRALIZED — ESCAPING INTO THE REAL WORLD!';
-            pushNotification('SCP-049, SCP-173, and SCP-096 are all neutralized! Train escaping into the real world!', 'success');
+            document.getElementById('train-status-text').textContent = 'ESCAPING SITE-19 INTO THE REAL WORLD!';
         }
 
         function equipHotbarSlot(slot) {
@@ -1681,14 +1758,13 @@
                 return;
             }
             if (GAME_STATE.trainBrokenByAnomaly && !GAME_STATE.sandboxMode) {
-                pushNotification('MONORAIL OFFLINE! A breaching anomaly broke the train — travel manually across the facility!', 'danger');
-                return;
+                GAME_STATE.trainBrokenByAnomaly = false;
             }
             if (train.moving) {
                 pushNotification('Monorail is currently in transit.', 'warn');
                 return;
             }
-            if (train.currentStation === targetIdx) {
+            if (train.currentStation === targetIdx && Math.abs(train.pos.z - STATIONS[targetIdx].z) < 0.5) {
                 pushNotification(`Train is already at ${STATIONS[targetIdx].name}.`, 'info');
                 return;
             }
@@ -1701,7 +1777,7 @@
             train.targetStation = targetIdx;
             train.moving = true;
             train.doorsOpen = false;
-            train.speed = 0;
+            train.speed = 6;
             audio.trainHorn();
 
             player.onTrain = isPlayerInTrain();
@@ -1827,11 +1903,7 @@
             let targetLabel = `MONORAIL TRAIN (${STATIONS[train.currentStation].code})`;
 
             if (GAME_STATE.escapeSequenceActive) {
-                objText.textContent = GAME_STATE.allScpsNeutralized
-                    ? 'ALL SCPs NEUTRALIZED! Breaking out of Site-19 into the real world!'
-                    : (GAME_STATE.bunkerChaseStarted
-                        ? 'ANOMALIES CHASING TRAIN! Shoot them with [4] + Left Click!'
-                        : 'Nonstop escape train running toward Building 6 / Safety Bunker...');
+                objText.textContent = 'ESCAPING SITE-19! Hold on for the 10-second real-world breakout!';
                 targetPos = train.pos;
                 targetLabel = 'ESCAPE MONORAIL IN MOTION';
             } else if (GAME_STATE.sandboxMode && !GAME_STATE.breachTriggered) {
@@ -1931,7 +2003,7 @@
                             ${GAME_STATE.partsInstalledOnTrain ? 'ALL 4 PARTS INSTALLED ON TRAIN' : (hasAll4 ? 'INSERT ALL 4 PARTS INTO MONORAIL TRAIN (+90 XP)' : 'COLLECT ALL 4 ESCAPE PARTS FIRST')}
                         </button>
                         <button id="btn-start-escape-train" class="w-full py-2.5 rounded-lg mono text-xs font-bold cursor-pointer ${readyForEscape ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950' : 'bg-slate-800 text-slate-500 border border-slate-700'}">
-                            ESCAPE (RUN NONSTOP PAST BLDG 6 & FIGHT ANOMALIES)
+                            ESCAPE (LAUNCH NONSTOP ESCAPE MONORAIL)
                         </button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -2286,22 +2358,28 @@
                         ${hasAll4 ? 'ENGAGE ESCAPE GATE & ESCAPE SITE-19 (WIN)' : 'COLLECT ALL 4 ESCAPE PARTS FIRST'}
                     </button>
                 `;
-                document.getElementById('btn-escape-site').onclick = () => {
-                    if (!hasAll4) {
-                        pushNotification('You are missing one or more of the 4 Escape Parts!', 'danger');
-                        return;
-                    }
-                    GAME_STATE.escapeGateUnlocked = true;
-                    if (escapeGateDoor) {
-                        escapeGateDoor.position.y = 6.8;
-                    }
-                    if (escapeGateCollider) {
-                        const idx = colliders.indexOf(escapeGateCollider);
-                        if (idx > -1) colliders.splice(idx, 1);
-                    }
-                    closeModals();
-                    triggerWinGame();
-                };
+                const escSiteBtn = document.getElementById('btn-escape-site');
+                if (escSiteBtn) {
+                    escSiteBtn.onclick = () => {
+                        if (!hasAll4 && !GAME_STATE.sandboxMode) {
+                            pushNotification('Collect all 4 Escape Parts from Buildings 1, 2, 3, and 5 first!', 'danger');
+                            return;
+                        }
+                        GAME_STATE.escapeGateUnlocked = true;
+                        if (escapeGateDoor) {
+                            escapeGateDoor.position.y = 5.2;
+                        }
+                        if (escapeGateCollider) {
+                            const idx = colliders.indexOf(escapeGateCollider);
+                            if (idx > -1) colliders.splice(idx, 1);
+                        }
+                        closeModals();
+                        activateTrainRealWorldEscape();
+                        GAME_STATE.escapeSequenceActive = true;
+                        GAME_STATE.winAnimationTimer = 7.5;
+                        pushNotification('Site-19 Perimeter Gate opened! Escaping into daylight!', 'success');
+                    };
+                }
             } else if (item.type === 'BUNKER_MEDKIT') {
                 document.getElementById('console-tag').textContent = 'SAFETY BUNKER // MEDICAL CACHE';
                 document.getElementById('console-title').textContent = 'EMERGENCY MEDICAL & SANITY LOCKER';
@@ -2322,6 +2400,22 @@
                     } else {
                         pushNotification('Health, Sanity & Stamina restored to 100%.', 'success');
                     }
+                    openConsole(item);
+                };
+            } else if (item.type === 'UPPER_FLOOR_TERMINAL') {
+                const cfg = item.data || { label: '2F Diagnostic Terminal', xp: 35, sanity: 15, health: 0 };
+                document.getElementById('console-tag').textContent = 'SECOND FLOOR DECK // AUXILIARY TERMINAL';
+                document.getElementById('console-title').textContent = cfg.label.toUpperCase();
+                body.innerHTML = `
+                    <p class="text-xs text-sky-200 leading-relaxed">Upper-deck telemetry terminal. Run a diagnostic sweep to earn Research XP and stabilize vitals.</p>
+                    <button id="btn-upper-term" class="w-full py-3 bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold mono text-xs rounded-xl cursor-pointer">
+                        RUN 2F DIAGNOSTIC (+${cfg.xp} XP)
+                    </button>
+                `;
+                document.getElementById('btn-upper-term').onclick = () => {
+                    GAME_STATE.sanity = Math.min(100, GAME_STATE.sanity + (cfg.sanity || 15));
+                    if (cfg.health) GAME_STATE.health = Math.min(100, GAME_STATE.health + cfg.health);
+                    addXP(cfg.xp || 35, `${cfg.label} Diagnostic Complete`);
                     openConsole(item);
                 };
             }
@@ -2406,14 +2500,11 @@
                 }
             }
 
-            // Solid monorail walls, front/rear ends, corner posts, and closed side doors
             const tx = train.pos.x;
             const tz = train.pos.z;
             const trainObstacles = [
-                // Front & rear end walls (Z = tz ± 6.0)
                 { minX: tx - 1.95, maxX: tx + 1.95, minZ: tz + 5.75, maxZ: tz + 6.25 },
                 { minX: tx - 1.95, maxX: tx + 1.95, minZ: tz - 6.25, maxZ: tz - 5.75 },
-                // Four corner wall posts (Z = tz ± 5.2)
                 { minX: tx - 1.95, maxX: tx - 1.62, minZ: tz - 5.95, maxZ: tz - 4.45 },
                 { minX: tx - 1.95, maxX: tx - 1.62, minZ: tz + 4.45, maxZ: tz + 5.95 },
                 { minX: tx + 1.62, maxX: tx + 1.95, minZ: tz - 5.95, maxZ: tz - 4.45 },
@@ -2421,7 +2512,6 @@
             ];
 
             if (!train.doorsOpen) {
-                // Full solid West & East side walls when doors are closed
                 trainObstacles.push(
                     { minX: tx - 1.95, maxX: tx - 1.62, minZ: tz - 6.0, maxZ: tz + 6.0 },
                     { minX: tx + 1.62, maxX: tx + 1.95, minZ: tz - 6.0, maxZ: tz + 6.0 }
@@ -2436,6 +2526,22 @@
             }
 
             return nx < -43.5 || nx > 39 || nz < -132 || nz > 185;
+        }
+
+        function canLaunchEscapeTrain() {
+            const hasAll4 = GAME_STATE.partOverrideModule && GAME_STATE.partRelayCore && GAME_STATE.partHumeCell && GAME_STATE.partBunkerCapacitor;
+            return GAME_STATE.partsInstalledOnTrain || (hasAll4 && !GAME_STATE.trainBrokenByAnomaly) || GAME_STATE.sandboxMode;
+        }
+
+        function sitOnTrainSeat(seat) {
+            if (!seat) return;
+            GAME_STATE.seatedOnTrain = true;
+            GAME_STATE.seatTargetPos = seat;
+            player.pos.set(train.pos.x + seat.localX, 1.82, train.pos.z + seat.localZ);
+            player.velY = 0;
+            player.onGround = true;
+            audio.tone(440, 0.08, 'sine', 0.14);
+            pushNotification(`Seated on ${seat.label}. Press [SPACE] to stand up.`, 'info');
         }
 
         function setupEvents() {
@@ -2524,9 +2630,6 @@
                                 if (GAME_STATE.scpHealth[tObj.key] <= 0) {
                                     tObj.mesh.visible = false;
                                     pushNotification(`${tObj.name} NEUTRALIZED!`, 'success');
-                                    if (GAME_STATE.escapeSequenceActive && areCoreChaseScpsNeutralized()) {
-                                        activateTrainRealWorldEscape();
-                                    }
                                 }
                             }
                         });
@@ -2579,6 +2682,8 @@
                         toggleTrainDoors(false);
                     } else if (inTrain && e.code === 'KeyN') {
                         stopTrainAtNextBuilding();
+                    } else if (inTrain && e.code === 'KeyX') {
+                        engageEmergencyBrake();
                     } else if (inTrain && e.altKey && ['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
                         equipHotbarSlot(parseInt(e.code.replace('Digit', ''), 10));
                     } else if (inTrain && !e.altKey && !train.moving && !GAME_STATE.escapeSequenceActive && ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'].includes(e.code)) {
@@ -2589,6 +2694,8 @@
                     } else if (e.code === 'KeyE' && activeInteractable) {
                         if (activeInteractable.type === 'TRAIN_SEAT') {
                             sitOnTrainSeat(activeInteractable.data);
+                        } else if (activeInteractable.type === 'ELEVATOR') {
+                            triggerElevatorRide(activeInteractable.data);
                         } else {
                             openConsole(activeInteractable);
                         }
@@ -2620,6 +2727,7 @@
 
             document.getElementById('cabin-toggle-doors-btn').onclick = (e) => { e.stopPropagation(); toggleTrainDoors(); };
             document.getElementById('cabin-stop-next-btn').onclick = (e) => { e.stopPropagation(); stopTrainAtNextBuilding(); };
+            document.getElementById('cabin-emergency-brake-btn').onclick = (e) => { e.stopPropagation(); engageEmergencyBrake(); };
             document.getElementById('cabin-escape-launch-btn').onclick = (e) => { e.stopPropagation(); launchNonstopEscapeTrain(); };
 
             document.getElementById('sb-toggle-mode').onclick = () => {
@@ -2637,7 +2745,6 @@
                 GAME_STATE.breachTriggered = false;
                 GAME_STATE.trainBrokenByAnomaly = false;
                 GAME_STATE.escapeSequenceActive = false;
-                GAME_STATE.bunkerChaseStarted = false;
                 scene.background = new THREE.Color(0x162232);
                 scene.fog = new THREE.FogExp2(0x162232, 0.0085);
                 document.getElementById('breach-banner').classList.add('hidden');
@@ -2709,109 +2816,96 @@
                 }
             });
 
-            if (GAME_STATE.escapeSequenceActive && !GAME_STATE.gameEnded) {
-                if (!GAME_STATE.allScpsNeutralized) {
-                    activateTrainRealWorldEscape();
-                }
-
-                const prevTrainZ = train.pos.z;
-                GAME_STATE.winAnimationTimer += dt;
-                const winDuration = 10.0;
-                const winProgress = Math.min(1, GAME_STATE.winAnimationTimer / winDuration);
-                train.speed = 16 + winProgress * 22;
-                const stepZ = train.speed * dt;
-                train.pos.z += stepZ;
-                // Subtle high-speed surge & camera roll/fov celebration during 10-second breakout animation
-                train.group.position.set(train.pos.x + Math.sin(t * 28) * 0.035, train.pos.y, train.pos.z);
-                if (isPlayerInTrain() && Math.abs(player.pos.z - prevTrainZ) < 6.2) {
-                    player.pos.z += stepZ;
-                }
-                if (camera) {
-                    camera.fov = 72 + Math.sin(winProgress * Math.PI) * 14;
-                    camera.rotation.z = Math.sin(t * 9) * 0.025 * (1 - winProgress * 0.5);
-                    camera.updateProjectionMatrix();
-                }
-                const cinemaSubEl = document.getElementById('escape-cinema-sub');
-                if (cinemaSubEl) {
-                    const remainingSec = Math.max(0, winDuration - GAME_STATE.winAnimationTimer).toFixed(1);
-                    cinemaSubEl.textContent = `MONORAIL SURGING FORWARD AT FULL THROTTLE... EXTRACTION IN ${remainingSec}s`;
-                }
-                const flashEl = document.getElementById('escape-flash-overlay');
-                if (flashEl && winProgress > 0.82) {
-                    flashEl.style.opacity = String(Math.min(0.95, (winProgress - 0.82) / 0.18));
-                }
-                if (!GAME_STATE.sandboxMode && GAME_STATE.winAnimationTimer >= winDuration) {
-                    if (camera) {
-                        camera.fov = 72;
-                        camera.rotation.z = 0;
-                        camera.updateProjectionMatrix();
+            elevators.forEach(ev => {
+                if (ev.moving) {
+                    const diff = ev.targetY - ev.currentY;
+                    const step = Math.sign(diff) * Math.min(Math.abs(diff), 3.6 * dt);
+                    const wasOnCab = Math.abs(player.pos.x - ev.x) < 1.55 && Math.abs(player.pos.z - ev.z) < 1.55 && Math.abs(player.pos.y - (ev.currentY + 1.72)) < 2.2;
+                    ev.currentY += step;
+                    ev.cabGroup.position.y = ev.currentY;
+                    if (wasOnCab) {
+                        player.pos.y += step;
+                        player.velY = 0;
+                        player.onGround = true;
                     }
-                    if (flashEl) flashEl.style.opacity = '0';
-                    const cinemaEl = document.getElementById('escape-cinema-banner');
-                    if (cinemaEl) cinemaEl.classList.remove('active');
-                    triggerWinGame();
-                }
-            } else if (train.moving) {
-                const targetZ = STATIONS[train.targetStation].z;
-                const diff = targetZ - train.pos.z;
-                const dir = Math.sign(diff);
-                const dist = Math.abs(diff);
-
-                if (dist < 0.25) {
-                    train.pos.z = targetZ;
-                    train.group.position.copy(train.pos);
-                    train.moving = false;
-                    train.doorsOpen = true;
-                    train.speed = 0;
-                    train.currentStation = train.targetStation;
-                    document.getElementById('train-banner').classList.add('hidden');
-                    audio.trainHorn();
-                    pushNotification(`Monorail arrived at ${STATIONS[train.currentStation].name}.`, 'success');
-                } else {
-                    const desiredSpeed = Math.min(train.maxSpeed, Math.max(4.5, dist * 1.15));
-                    train.speed += (desiredSpeed - train.speed) * Math.min(1, dt * 2.8);
-                    const stepZ = dir * train.speed * dt;
-                    train.pos.z += stepZ;
-                    train.group.position.copy(train.pos);
-                    if (player.onTrain) {
-                        player.pos.z += stepZ;
+                    if (Math.abs(ev.targetY - ev.currentY) < 0.02) {
+                        ev.currentY = ev.targetY;
+                        ev.cabGroup.position.y = ev.currentY;
+                        ev.moving = false;
+                        audio.tone(620, 0.1, 'triangle', 0.16);
+                        pushNotification(`${ev.label} elevator arrived at ${ev.currentY > 1 ? 'Floor 2' : 'Ground Floor'}.`, 'success');
                     }
-                }
-            }
-
-            if (train.doorW1) {
-                const targetDoorZ = train.doorsOpen ? 4.45 : 1.9;
-                const lerpRate = Math.min(1, dt * 7);
-                train.doorW1.position.z += (-targetDoorZ - train.doorW1.position.z) * lerpRate;
-                train.doorW2.position.z += (targetDoorZ - train.doorW2.position.z) * lerpRate;
-                train.doorE1.position.z += (-targetDoorZ - train.doorE1.position.z) * lerpRate;
-                train.doorE2.position.z += (targetDoorZ - train.doorE2.position.z) * lerpRate;
-            }
-
-            animatedObjects.forEach(obj => {
-                if (obj.type === 'gear914') {
-                    obj.mesh.rotation.x += dt * 1.4 * obj.dir;
-                } else if (obj.type === 'bounce999') {
-                    obj.mesh.position.y = Math.abs(Math.sin(t * 3.2)) * 0.25;
-                    obj.mesh.scale.y = 1 + Math.sin(t * 6.4) * 0.12;
-                } else if (obj.type === 'tremble096') {
-                    obj.mesh.rotation.y = Math.sin(t * 14) * 0.04;
-                } else if (obj.type === 'holoGlobe') {
-                    obj.mesh.rotation.y += dt * 0.5;
                 }
             });
 
-            if (!GAME_STATE.paused && !GAME_STATE.modalOpen) {
+            // Monorail movement & 10-second real-world escape sequence
+            if (!GAME_STATE.paused && !GAME_STATE.modalOpen && !GAME_STATE.gameEnded) {
+                const ridingTrain = isPlayerInTrain() || GAME_STATE.seatedOnTrain || player.onTrain;
+                if (GAME_STATE.escapeSequenceActive) {
+                    GAME_STATE.winAnimationTimer += dt;
+                    if (!GAME_STATE.allScpsNeutralized) {
+                        activateTrainRealWorldEscape();
+                    }
+                    train.speed = Math.min(34, train.speed + dt * 8);
+                    const stepZ = train.speed * dt;
+                    train.pos.z += stepZ;
+                    train.group.position.copy(train.pos);
+                    if (ridingTrain) {
+                        player.pos.z += stepZ;
+                        player.pos.y = GAME_STATE.seatedOnTrain ? 1.82 : 2.18;
+                    }
+                    const remainingSec = Math.max(0, Math.ceil(10 - GAME_STATE.winAnimationTimer));
+                    const cinemaSub = document.getElementById('escape-cinema-sub');
+                    if (cinemaSub) {
+                        cinemaSub.textContent = `REAL-WORLD EXTRACTION IN ${remainingSec}s // SPEED ${Math.round(train.speed * 4)} KM/H`;
+                    }
+                    if (GAME_STATE.winAnimationTimer >= 10.0) {
+                        const cinemaEl = document.getElementById('escape-cinema-banner');
+                        if (cinemaEl) cinemaEl.classList.remove('active');
+                        GAME_STATE.escapeSequenceActive = false;
+                        train.moving = false;
+                        train.speed = 0;
+                        triggerWinGame();
+                    }
+                } else if (train.moving) {
+                    const targetZ = STATIONS[train.targetStation].z;
+                    const diff = targetZ - train.pos.z;
+                    const dir = Math.sign(diff);
+                    const dist = Math.abs(diff);
+
+                    if (dist < 0.35) {
+                        train.pos.z = targetZ;
+                        train.group.position.copy(train.pos);
+                        train.moving = false;
+                        train.doorsOpen = true;
+                        train.speed = 0;
+                        train.currentStation = train.targetStation;
+                        document.getElementById('train-banner').classList.add('hidden');
+                        audio.trainHorn();
+                        pushNotification(`Monorail arrived at ${STATIONS[train.currentStation].name}.`, 'success');
+                    } else {
+                        const desiredSpeed = Math.min(train.maxSpeed, Math.max(7.5, dist * 1.25));
+                        train.speed += (desiredSpeed - train.speed) * Math.min(1, dt * 4.5);
+                        const stepZ = dir * train.speed * dt;
+                        if (Math.abs(stepZ) >= dist) {
+                            train.pos.z = targetZ;
+                        } else {
+                            train.pos.z += stepZ;
+                        }
+                        train.group.position.copy(train.pos);
+                        if (ridingTrain) {
+                            player.pos.z += (train.pos.z - (targetZ - diff)) || 0;
+                        }
+                    }
+                }
+
                 const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
                 const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
                 const move = new THREE.Vector3();
-
-                if (!GAME_STATE.seatedOnTrain) {
-                    if (keys['KeyW']) move.add(forward);
-                    if (keys['KeyS']) move.sub(forward);
-                    if (keys['KeyD']) move.add(right);
-                    if (keys['KeyA']) move.sub(right);
-                }
+                if (keys['KeyW'] || keys['ArrowUp']) move.add(forward);
+                if (keys['KeyS'] || keys['ArrowDown']) move.sub(forward);
+                if (keys['KeyD'] || keys['ArrowRight']) move.add(right);
+                if (keys['KeyA'] || keys['ArrowLeft']) move.sub(right);
 
                 const moving = move.lengthSq() > 0.001;
                 if (moving) move.normalize();
@@ -2836,9 +2930,9 @@
                 }
 
                 const onTrainDeck = isPlayerInTrain();
+                const activeCab = getActiveElevatorCab();
                 player.onTrain = onTrainDeck || GAME_STATE.seatedOnTrain;
-                const floorY = onTrainDeck ? 2.18 : 1.72;
-
+                const floorY = onTrainDeck ? 2.18 : (activeCab ? activeCab.currentY + 1.72 : (player.pos.y > 4.2 ? 7.52 : 1.72));
                 const cabinHud = document.getElementById('train-cabin-hud');
                 if ((onTrainDeck || GAME_STATE.seatedOnTrain) && !train.moving && !GAME_STATE.escapeSequenceActive && !GAME_STATE.modalOpen) {
                     cabinHud.classList.remove('hidden');
@@ -2972,14 +3066,15 @@
                 for (let i = 0; i < interactables.length; i++) {
                     const item = interactables[i];
                     if (item.hiddenUntilBreach) continue;
-                    const d = player.pos.distanceTo(item.position);
+                    const iy = item.getY ? item.getY() : item.position.y;
+                    const itemPos = new THREE.Vector3(item.position.x, iy, item.position.z);
+                    const d = player.pos.distanceTo(itemPos);
                     if (d <= item.radius && d < bestDist) {
                         bestDist = d;
                         activeInteractable = item;
                     }
                 }
 
-                // Check if crosshair is aimed at a train seat
                 if (!GAME_STATE.seatedOnTrain && isPlayerInTrain() && trainSeats.length > 0) {
                     const raycaster = new THREE.Raycaster();
                     raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
@@ -3016,7 +3111,6 @@
                     });
 
                     if (foundScp) {
-                        scanTargetId = foundScp.id;
                         document.getElementById('scan-target').textContent = `${foundScp.id} (${foundScp.objectClass})`;
                         document.getElementById('scan-hume').textContent = foundScp.hume;
                         if ((keys['KeyR'] || mouseDown) && !foundScp.scanned) {
@@ -3031,7 +3125,6 @@
                             document.getElementById('scan-flux').textContent = foundScp.scanned ? 'SCAN COMPLETE' : 'HOLD [R] TO SCAN';
                         }
                     } else {
-                        scanTargetId = null;
                         GAME_STATE.scanProgress = 0;
                         document.getElementById('scan-target').textContent = 'NO ANOMALY IN RANGE';
                         document.getElementById('scan-hume').textContent = `${localHume.toFixed(2)} Hm`;
