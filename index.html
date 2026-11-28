@@ -756,6 +756,17 @@
                 mesh.receiveShadow = true;
             }
             scene.add(mesh);
+            if (collide) {
+                colliders.push({
+                    minX: x - w / 2,
+                    maxX: x + w / 2,
+                    minZ: z - d / 2,
+                    maxZ: z + d / 2
+                });
+            }
+            return mesh;
+        }
+
         function addConsole(x, z, rotY, title, sub, type, data = null, color = 0xf59e0b, hiddenUntilBreach = false) {
             const g = new THREE.Group();
             g.position.set(x, 0, z);
