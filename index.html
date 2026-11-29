@@ -17,7 +17,7 @@
         .mono { font-family: 'JetBrains Mono', monospace; }
         #game-canvas {
             position: fixed; inset: 0; width: 100vw; height: 100vh;
-            display: block; z-index: 1; transition: filter 0.1s ease;
+            display: block; z-index: 1;
         }
         .crt-vignette {
             position: fixed; inset: 0; pointer-events: none; z-index: 5;
@@ -26,7 +26,7 @@
         .scanlines {
             position: fixed; inset: 0; pointer-events: none; z-index: 6;
             background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.16) 50%),
-                        linear-gradient(90deg, rgba(255, 0, 0, 0.025), rgba(0, 255, 0, 0.01), rgba(0, 255, 0, 0.025));
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.025), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.025));
             background-size: 100% 3px, 6px 100%;
         }
         #blink-curtain {
@@ -97,25 +97,25 @@
                 <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-2">
                     <h2 class="mono font-bold uppercase tracking-wider text-amber-400">5 Facility Buildings + Safety Bunker Monorail</h2>
                     <ul class="space-y-1.5 text-slate-300 leading-relaxed">
-                        <li>• <strong class="text-amber-300">1. SCP Office:</strong> Expanded research wing, mainframe, & <strong>Escape Part #1 (Override Key Module)</strong>.</li>
-                        <li>• <strong class="text-emerald-400">2. CI Office:</strong> Expanded insurgency liaison wing, tactical tables, & <strong>Escape Part #2 (Encrypted Relay Core)</strong>.</li>
-                        <li>• <strong class="text-sky-400">3. GOC Office:</strong> Expanded coalition parathreat command & <strong>Escape Part #3 (Hume Stabilizer Cell)</strong>.</li>
-                        <li>• <strong class="text-red-400">4. Containment Sector:</strong> <span class="text-white font-semibold">SCP-173</span>, <span class="text-white font-semibold">SCP-096</span>, <span class="text-white font-semibold">SCP-914</span>, <span class="text-white font-semibold">SCP-049</span>, & <span class="text-emerald-300 font-semibold">SCP-999</span> — anomalies can attack depending on behavior!</li>
-                        <li>• <strong class="text-indigo-300">5. Residency & Safety Bunker:</strong> Large apartments, storage rooms, <strong>Escape Part #4 (Bunker Capacitor)</strong>, & evacuation shelter.</li>
+                        <li>• <strong class="text-amber-300">1. SCP Office:</strong> Research wing, mainframe, & <strong>Escape Part #1 (Override Key Module)</strong>.</li>
+                        <li>• <strong class="text-emerald-400">2. CI Office:</strong> Insurgency liaison wing, tactical tables, & <strong>Escape Part #2 (Encrypted Relay Core)</strong>.</li>
+                        <li>• <strong class="text-sky-400">3. GOC Office:</strong> Coalition parathreat command & <strong>Escape Part #3 (Hume Stabilizer Cell)</strong>.</li>
+                        <li>• <strong class="text-red-400">4. Containment Sector:</strong> <span class="text-white font-semibold">SCP-173</span>, <span class="text-white font-semibold">SCP-096</span>, <span class="text-white font-semibold">SCP-914</span>, <span class="text-white font-semibold">SCP-049</span>, & <span class="text-emerald-300 font-semibold">SCP-999</span>.</li>
+                        <li>• <strong class="text-indigo-300">5. Residency & Safety Bunker:</strong> Apartments, storage rooms, <strong>Escape Part #4 (Bunker Capacitor)</strong>, & evacuation gate.</li>
                     </ul>
                 </div>
 
                 <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-                    <h2 class="mono font-bold uppercase tracking-wider text-sky-400 mb-3">Breach Objectives, Train Sabotage & Escape</h2>
+                    <h2 class="mono font-bold uppercase tracking-wider text-sky-400 mb-3">Controls, Inventory & Escape</h2>
                     <ul class="space-y-1.5 text-slate-300 leading-relaxed mb-3">
-                        <li>• Complete all 5 building shift tasks and confirm at 1. SCP Office before the <strong class="text-red-400">Containment Breach</strong> begins!</li>
-                        <li>• Collect <strong class="text-amber-300">4 Escape Parts</strong>, heal & grab the <strong>Tactical Pulse Rifle [4]</strong> in the Safety Bunker, install parts on the train, and launch the nonstop escape train or unlock the gate to <strong class="text-white">WIN</strong>.</li>
+                        <li>• Equip <strong>Hands [3]</strong> to interact with terminals, doors, and safes. Open <strong>Inventory [Q]</strong> to inspect gear or <strong>Drop [D]</strong> items.</li>
+                        <li>• Collect <strong class="text-amber-300">4 Escape Parts</strong>, grab the <strong>Tactical Pulse Rifle [4]</strong> in the Safety Bunker, install parts on the train, and launch the escape train to <strong class="text-white">WIN</strong>.</li>
                     </ul>
                     <div class="grid grid-cols-2 gap-2 mono">
                         <div class="bg-slate-950 p-2 rounded border border-slate-800"><span class="text-amber-400 font-bold">W A S D</span> : Move</div>
                         <div class="bg-slate-950 p-2 rounded border border-slate-800"><span class="text-amber-400 font-bold">SPACE / SHIFT</span> : Jump / Sprint</div>
                         <div class="bg-slate-950 p-2 rounded border border-slate-800"><span class="text-amber-400 font-bold">E / T / G</span> : Use / Train / Sandbox</div>
-                        <div class="bg-slate-950 p-2 rounded border border-slate-800"><span class="text-amber-400 font-bold">B / [4]</span> : Blink / Pulse Rifle</div>
+                        <div class="bg-slate-950 p-2 rounded border border-slate-800"><span class="text-amber-400 font-bold">Q / D / B</span> : Inv / Drop / Blink</div>
                     </div>
                 </div>
             </div>
@@ -124,7 +124,7 @@
                 <div class="flex flex-wrap items-center gap-3">
                     <label class="text-xs mono text-slate-400">RENDER PROFILE:</label>
                     <select id="gfx-quality" class="bg-slate-900 border border-slate-700 text-xs mono text-white rounded-lg px-3 py-2">
-                        <option value="high" selected>ULTRA (Dynamic Shadows + Volumetric Fog)</option>
+                        <option value="high" selected>ULTRA (Dynamic Shadows + Fog)</option>
                         <option value="medium">HIGH (Balanced)</option>
                         <option value="low">PERFORMANCE</option>
                     </select>
@@ -145,7 +145,7 @@
         <div class="bg-slate-950 border border-slate-700 rounded-xl p-6 max-w-md w-full text-center shadow-2xl">
             <div class="text-xs mono text-amber-400 tracking-widest mb-1">NEURAL LINK PAUSED</div>
             <h2 class="text-xl font-bold text-white mb-3">SIMULATION ON STANDBY</h2>
-            <p class="text-xs text-slate-400 mb-5">Click Resume to lock cursor, open your Foundation Tablet (`TAB`), or leave to the main menu.</p>
+            <p class="text-xs text-slate-400 mb-5">Click Resume to lock cursor, open your Inventory (`Q`) / Tablet (`TAB`), or leave to the main menu.</p>
             <div class="flex flex-col gap-2.5">
                 <button id="resume-btn" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold mono text-xs rounded-lg cursor-pointer">RESUME SHIFT</button>
                 <button id="open-tablet-pause-btn" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white mono text-xs rounded-lg border border-slate-600 cursor-pointer">OPEN SCiPNET TABLET [TAB]</button>
@@ -161,13 +161,13 @@
             <div class="bg-slate-950/85 backdrop-blur-md border border-slate-800 rounded-xl p-3.5 shadow-xl max-w-sm">
                 <div class="flex items-center gap-2">
                     <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                    <span id="sector-name" class="mono text-xs font-bold tracking-wider text-white">BLDG 1: SCP ADMIN OFFICE</span>
+                    <span id="sector-name" class="mono text-xs font-bold tracking-wider text-white">1. SCP OFFICE</span>
                 </div>
-                <div id="sector-sub" class="mono text-[10px] text-slate-400 mt-0.5 mb-2.5">LOBBY & TRANSIT PLATFORM 01</div>
+                <div id="sector-sub" class="mono text-[10px] text-slate-400 mt-0.5 mb-2.5">ADMIN & TRANSIT PLATFORM 01</div>
 
                 <div class="border-t border-slate-800 pt-2">
                     <div class="mono text-[10px] font-bold text-amber-400 uppercase tracking-wider mb-1">ACTIVE DIRECTIVE:</div>
-                    <div id="objective-text" class="text-xs text-slate-200 leading-snug">Explore SCP Office or walk onto the Monorail Train to visit Heavy Containment.</div>
+                    <div id="objective-text" class="text-xs text-slate-200 leading-snug">Explore SCP Office or board the Monorail Train.</div>
                     <div id="waypoint-indicator" class="mono text-[11px] text-sky-400 mt-1.5 flex items-center gap-1.5">
                         <span>➤</span> <span id="waypoint-label">MONORAIL STATION 1: 18m</span>
                     </div>
@@ -178,7 +178,7 @@
             <div class="flex flex-col items-center gap-2">
                 <div id="train-banner" class="hidden bg-sky-950/90 border border-sky-400 rounded-xl px-5 py-2.5 text-center shadow-lg">
                     <div class="mono text-xs font-bold text-sky-300 tracking-widest">SITE-19 AUTOMATED MONORAIL IN TRANSIT</div>
-                    <div id="train-status-text" class="mono text-[11px] text-white mt-0.5">EN ROUTE TO HEAVY CONTAINMENT SECTOR...</div>
+                    <div id="train-status-text" class="mono text-[11px] text-white mt-0.5">EN ROUTE TO DESTINATION...</div>
                 </div>
 
                 <!-- On-Board Monorail Destination Selector HUD -->
@@ -197,13 +197,12 @@
                         <button id="cabin-stop-next-btn" class="px-2.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-200 font-bold cursor-pointer">[N] STOP AT NEXT BLDG</button>
                         <button id="cabin-emergency-brake-btn" class="px-2.5 py-1.5 rounded bg-red-950 hover:bg-red-800 border border-red-500 text-red-200 font-bold cursor-pointer">[X] EMERGENCY BRAKE</button>
                         <button id="cabin-escape-launch-btn" class="px-2.5 py-1.5 rounded bg-emerald-950 hover:bg-emerald-800 border border-emerald-400/70 text-emerald-200 font-bold cursor-pointer">ESCAPE TRAIN</button>
-                        <span class="px-2 py-1.5 text-slate-400">TRAIN HOTBAR: HOLD <strong>ALT + [1-4]</strong></span>
                     </div>
                 </div>
 
                 <div id="breach-banner" class="hidden bg-red-950/95 border border-red-500 rounded-xl px-5 py-2.5 text-center shadow-lg animate-pulse">
                     <div class="mono text-xs font-bold text-red-300 tracking-widest">⚠ CONTAINMENT BREACH IN PROGRESS // MTF DEPLOYED ⚠</div>
-                    <div id="breach-detail" class="mono text-[11px] text-red-200">COMPLETE EVACUATION & BUNKER ROUTING OBJECTIVES</div>
+                    <div id="breach-detail" class="mono text-[11px] text-red-200">COLLECT ESCAPE PARTS & REACH SAFETY BUNKER</div>
                 </div>
             </div>
 
@@ -245,7 +244,7 @@
         </div>
 
         <!-- Notification Feed -->
-        <div id="notification-feed" class="fixed bottom-24 left-4 md:left-5 flex flex-col gap-2 max-w-sm"></div>
+        <div id="notification-feed" class="fixed bottom-28 left-4 md:left-5 flex flex-col gap-2 max-w-sm"></div>
 
         <!-- Bottom Bar: Sanity, Stamina, Blink Meter & Hotbar -->
         <div class="fixed bottom-4 left-4 right-4 md:bottom-5 md:left-5 md:right-5 flex flex-wrap justify-between items-end gap-3">
@@ -292,7 +291,7 @@
             </div>
 
             <!-- Equipment Hotbar -->
-            <div class="flex items-center gap-2 bg-slate-950/90 backdrop-blur-md border border-slate-800 rounded-xl p-2 shadow-xl">
+            <div class="flex flex-wrap items-center gap-2 bg-slate-950/90 backdrop-blur-md border border-slate-800 rounded-xl p-2 shadow-xl">
                 <div id="slot-1" class="px-3 py-1.5 rounded-lg border border-amber-500 bg-amber-500/20 mono text-xs text-white">
                     <span class="text-amber-400 font-bold">1</span> KEYCARD
                 </div>
@@ -305,6 +304,12 @@
                 <div id="slot-4" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/80 mono text-xs text-slate-400">
                     <span class="text-cyan-400 font-bold">4</span> RIFLE
                 </div>
+                <div class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/80 mono text-xs text-slate-300">
+                    <span class="text-amber-400 font-bold">Q</span> INV
+                </div>
+                <div class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/80 mono text-xs text-slate-300">
+                    <span class="text-rose-400 font-bold">D</span> DROP
+                </div>
                 <div id="sandbox-hud-badge" class="hidden px-3 py-1.5 rounded-lg border border-cyan-700/70 bg-cyan-950/60 mono text-xs text-cyan-300">
                     <span class="text-cyan-400 font-bold">G</span> SANDBOX
                 </div>
@@ -312,6 +317,22 @@
                     <span class="text-amber-400 font-bold">TAB</span> TABLET
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- OPERATIVE INVENTORY MODAL [Q] -->
+    <div id="inventory-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-xl w-full bg-slate-950 border border-amber-500/70 rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+                <div>
+                    <div class="mono text-[11px] text-amber-400 uppercase tracking-wider">DR. VANCE // FIELD PACK & EQUIPPED HAND</div>
+                    <h3 class="text-lg font-bold text-white">OPERATIVE INVENTORY [Q]</h3>
+                </div>
+                <button id="close-inventory-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-red-900/70 text-slate-300 hover:text-white mono text-xs border border-slate-700 cursor-pointer">
+                    CLOSE [Q / ESC]
+                </button>
+            </div>
+            <div id="inventory-body" class="p-6 space-y-3 text-xs mono"></div>
         </div>
     </div>
 
@@ -421,7 +442,13 @@
             clearance: 1,
             xp: 0,
             xpThresholds: [0, 80, 200, 360, 9999],
-            equippedSlot: 1,
+            equippedSlot: 3,
+            inventory: {
+                1: true, // Level Keycard
+                2: true, // Kant-Hume Spectrometer
+                3: true, // Bare Hands
+                4: false // Tactical Pulse Rifle
+            },
             flashlightOn: true,
             battery: 100,
             health: 100,
@@ -513,7 +540,7 @@
                 doorOpen: false,
                 pos: new THREE.Vector3(-22, 0, 54),
                 desc: 'Massive clockwork refinement apparatus with Intake/Output booths and selector settings.',
-                notes: 'Refine your keycard on "Fine" setting (+90 XP).'
+                notes: 'High Hume transmutation chamber in Containment West.'
             },
             'SCP-049': {
                 id: 'SCP-049',
@@ -690,9 +717,15 @@
         }
 
         let scene, camera, renderer, textures, flashlight, flashlightTarget, hemiLight, cavernCeilingMat;
+        let handViewModelGroup = null;
+        let handMeshKeycard = null;
+        let handMeshScanner = null;
+        let handMeshHands = null;
+        let handMeshRifle = null;
         const colliders = [];
         const interactables = [];
         const escapePartConsoles = [];
+        const droppedPickups = [];
         const animatedObjects = [];
         const blastDoors = {};
         const mtfUnits = [];
@@ -723,18 +756,77 @@
             moving: false,
             speed: 0,
             maxSpeed: 21,
-            doorsOpen: true,
-            doorW1: null,
-            doorW2: null,
-            doorE1: null,
-            doorE2: null
+            doorsOpen: true
         };
 
         const trainSeats = [];
-
         const keys = {};
         let mouseDown = false;
         let activeInteractable = null;
+
+        function buildHandViewModel() {
+            handViewModelGroup = new THREE.Group();
+            handViewModelGroup.position.set(0.32, -0.26, -0.52);
+            camera.add(handViewModelGroup);
+
+            // Slot 1: Keycard
+            handMeshKeycard = new THREE.Mesh(
+                new THREE.BoxGeometry(0.14, 0.015, 0.09),
+                new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.35, metalness: 0.5, roughness: 0.25 })
+            );
+            handMeshKeycard.rotation.set(0.25, -0.35, 0.12);
+            handViewModelGroup.add(handMeshKeycard);
+
+            // Slot 2: Kant-Hume Spectrometer
+            handMeshScanner = new THREE.Group();
+            const scanBody = new THREE.Mesh(
+                new THREE.BoxGeometry(0.11, 0.12, 0.22),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 })
+            );
+            const scanScreen = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.08, 0.06),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+            );
+            scanScreen.position.set(0, 0.062, 0);
+            scanScreen.rotation.x = -Math.PI / 2;
+            handMeshScanner.add(scanBody, scanScreen);
+            handViewModelGroup.add(handMeshScanner);
+
+            // Slot 3: Researcher Hands
+            handMeshHands = new THREE.Group();
+            const gloveMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.65 });
+            const handL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.14), gloveMat);
+            handL.position.set(-0.24, -0.04, -0.05);
+            const handR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.14), gloveMat);
+            handR.position.set(0.05, -0.04, -0.05);
+            handMeshHands.add(handL, handR);
+            handViewModelGroup.add(handMeshHands);
+
+            // Slot 4: Tactical Pulse Rifle
+            handMeshRifle = new THREE.Group();
+            const rifleReceiver = new THREE.Mesh(
+                new THREE.BoxGeometry(0.075, 0.11, 0.42),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.75, roughness: 0.3 })
+            );
+            const rifleGlow = new THREE.Mesh(
+                new THREE.BoxGeometry(0.08, 0.025, 0.24),
+                new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+            );
+            rifleGlow.position.set(0, 0.03, -0.04);
+            handMeshRifle.add(rifleReceiver, rifleGlow);
+            handViewModelGroup.add(handMeshRifle);
+
+            syncHandViewModel();
+        }
+
+        function syncHandViewModel() {
+            if (!handViewModelGroup) return;
+            const slot = GAME_STATE.equippedSlot;
+            if (handMeshKeycard) handMeshKeycard.visible = slot === 1 && GAME_STATE.inventory[1];
+            if (handMeshScanner) handMeshScanner.visible = slot === 2 && GAME_STATE.inventory[2];
+            if (handMeshHands) handMeshHands.visible = slot === 3;
+            if (handMeshRifle) handMeshRifle.visible = slot === 4 && GAME_STATE.inventory[4];
+        }
 
         function addBox(x, y, z, w, h, d, mat, collide = true) {
             const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -868,6 +960,8 @@
 
             camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 260);
             camera.rotation.order = 'YXZ';
+            scene.add(camera);
+            buildHandViewModel();
 
             renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('game-canvas'), antialias: true });
             renderer.setSize(window.innerWidth, window.innerHeight);
@@ -914,6 +1008,15 @@
                 addBox(0, 0.08, z, 3.2, 0.16, 0.45, steelMat, false);
                 if (z % 26 === 0) addLight(0, 7.5, z, 0xbae6fd, 1.35, 24);
             }
+
+            addBox(-3.6, 4.5, 162, 1.2, 9.0, 44, steelMat);
+            addBox(3.6, 4.5, 162, 1.2, 9.0, 44, steelMat);
+            const daylightPortal = new THREE.Mesh(
+                new THREE.BoxGeometry(6.4, 7.2, 0.4),
+                new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.35 })
+            );
+            daylightPortal.position.set(0, 3.6, 174);
+            scene.add(daylightPortal);
 
             STATIONS.forEach(st => {
                 addBox(-4.85, 0.18, st.z, 6.2, 0.36, 13.5, concreteMat, false);
@@ -989,6 +1092,41 @@
             rear.position.z = -6.0;
             g.add(front, rear);
 
+            // Clear transparent windshield glass panes with subtle edge tint and framing bars
+            const windshieldGlassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xe0f2fe,
+                emissive: 0x000000,
+                emissiveIntensity: 0.0,
+                transparent: true,
+                opacity: 0.2,
+                roughness: 0.05,
+                metalness: 0.05,
+                reflectivity: 0.6,
+                depthWrite: false,
+                side: THREE.DoubleSide
+            });
+            const frameBarMat = new THREE.MeshStandardMaterial({
+                color: 0x0f172a,
+                roughness: 0.35,
+                metalness: 0.8
+            });
+
+            const frontWindshield = new THREE.Mesh(new THREE.BoxGeometry(3.05, 1.48, 0.05), windshieldGlassMat);
+            frontWindshield.position.set(0, 1.88, 6.22);
+            const frontDivider = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.52, 0.12), frameBarMat);
+            frontDivider.position.set(0, 1.88, 6.23);
+            const frontSill = new THREE.Mesh(new THREE.BoxGeometry(3.16, 0.12, 0.14), frameBarMat);
+            frontSill.position.set(0, 1.12, 6.23);
+
+            const rearWindshield = new THREE.Mesh(new THREE.BoxGeometry(3.05, 1.48, 0.05), windshieldGlassMat);
+            rearWindshield.position.set(0, 1.88, -6.22);
+            const rearDivider = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.52, 0.12), frameBarMat);
+            rearDivider.position.set(0, 1.88, -6.23);
+            const rearSill = new THREE.Mesh(new THREE.BoxGeometry(3.16, 0.12, 0.14), frameBarMat);
+            rearSill.position.set(0, 1.12, -6.23);
+
+            g.add(frontWindshield, frontDivider, frontSill, rearWindshield, rearDivider, rearSill);
+
             [[-1.78, -5.2], [-1.78, 5.2], [1.78, -5.2], [1.78, 5.2]].forEach(([px, pz]) => {
                 const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.9, 1.4), steelMat);
                 post.position.set(px, 1.55, pz);
@@ -1023,18 +1161,6 @@
                     label: `East Cabin Seat #${idx + 1}`
                 });
             });
-
-            const doorMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.3, roughness: 0.08 });
-            train.doorW1 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.6, 3.8), doorMat);
-            train.doorW1.position.set(-1.78, 1.5, -4.4);
-            train.doorW2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.6, 3.8), doorMat);
-            train.doorW2.position.set(-1.78, 1.5, 4.4);
-
-            train.doorE1 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.6, 3.8), doorMat);
-            train.doorE1.position.set(1.78, 1.5, -4.4);
-            train.doorE2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.6, 3.8), doorMat);
-            train.doorE2.position.set(1.78, 1.5, 4.4);
-            g.add(train.doorW1, train.doorW2, train.doorE1, train.doorE2);
 
             const cabinLight1 = new THREE.PointLight(0xfffbeb, 1.8, 14);
             cabinLight1.position.set(0, 2.65, -2.5);
@@ -1088,21 +1214,9 @@
             const rackMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.8 });
             for (let i = 0; i < 4; i++) {
                 addBox(-42.5, 1.4, z0 - 6 + i * 4.0, 0.9, 2.8, 1.2, rackMat);
-                const led = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.06, 0.12, 0.7),
-                    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x22c55e : 0x38bdf8 })
-                );
-                led.position.set(-42.02, 2.1, z0 - 6 + i * 4.0);
-                scene.add(led);
             }
-            const plantMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
-            const plant = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.35, 0.9, 12), plantMat);
-            plant.position.set(-11, 0.45, z0 - 11);
-            scene.add(plant);
-            colliders.push({ minX: -11.5, maxX: -10.5, minZ: z0 - 11.5, maxZ: z0 - 10.5 });
 
             addElevator(-12.5, z0 + 11, 0, 5.8, '1. SCP Office', steelMat);
-
             addConsole(-32, z0 - 9, Math.PI / 2, 'Directorate Mainframe', 'Sync Shift Logs (+45 XP)', 'OFFICE_MAINFRAME', null, 0xf59e0b);
             addConsole(-16, z0 - 4, 0, 'Breach Override Terminal', 'Authorize Bunker Override', 'BUNKER_OVERRIDE', null, 0xfbbf24);
             addConsole(-26, z0 - 6, Math.PI / 2, '2F SCiPNET Archive Terminal', 'Boost Clearance & Sanity (+35 XP)', 'UPPER_FLOOR_TERMINAL', { label: '2F SCP Office Archive', xp: 35, sanity: 15 }, 0xfbbf24, false, 5.8);
@@ -1131,9 +1245,6 @@
 
             addBox(-33, 0.45, z0 - 5, 2.8, 0.9, 1.4, steelMat);
             addBox(-24, 0.45, z0, 3.6, 0.85, 1.8, steelMat);
-            const ciCrateMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.7, metalness: 0.3 });
-            addBox(-41, 0.55, z0 + 11, 1.5, 1.1, 1.5, ciCrateMat);
-            addBox(-41, 0.55, z0 + 9.2, 1.3, 1.1, 1.3, ciCrateMat);
             addElevator(-12.5, z0 - 11, 0, 5.8, '2. CI Office', steelMat);
             addConsole(-26, z0 + 4, Math.PI / 2, '2F CI Cipher Relay', 'Decrypt Upper Comms (+40 XP)', 'UPPER_FLOOR_TERMINAL', { label: '2F CI Cipher Relay', xp: 40, sanity: 10 }, 0x34d399, false, 5.8);
             addConsole(-28, z0 + 6, Math.PI / 2, 'CI Office Intel Desk', 'Decrypt Liaison Files (+70 XP)', 'CI_OFFICE_DESK', null, 0x10b981);
@@ -1173,8 +1284,6 @@
             animatedObjects.push({ type: 'holoGlobe', mesh: holoGlobe });
 
             addBox(-19, 0.45, z0 - 8, 3.2, 0.85, 1.5, steelMat);
-            const gocCrateMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.65, metalness: 0.4 });
-            addBox(-41, 0.6, z0 - 11, 1.6, 1.2, 1.6, gocCrateMat);
             addElevator(-12.5, z0 + 11, 0, 5.8, '3. GOC Office', steelMat);
             addConsole(-28, z0 - 5, Math.PI / 2, '2F GOC Hume Observatory', 'Log Upper Hume Telemetry (+40 XP)', 'UPPER_FLOOR_TERMINAL', { label: '2F GOC Hume Observatory', xp: 40, sanity: 15 }, 0x7dd3fc, false, 5.8);
             addConsole(-25, z0, Math.PI / 2, 'GOC Office Command Desk', 'Log Coalition Feed & Calibrate', 'GOC_OFFICE_DESK', null, 0x38bdf8);
@@ -1219,16 +1328,11 @@
             signE.rotation.y = -Math.PI / 2;
             scene.add(signE);
 
-            const hazCrateMat = new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.65, metalness: 0.25 });
-            addBox(-12.5, 0.55, z0 - 19, 1.5, 1.1, 1.5, hazCrateMat);
-            addBox(-12.5, 0.55, z0 + 19, 1.5, 1.1, 1.5, hazCrateMat);
-            addBox(12.5, 0.55, z0 + 19, 1.5, 1.1, 1.5, hazCrateMat);
             addConsole(-13.5, z0 + 16, 0, 'Containment Sector Audit', 'Run Sector Seal & Hume Audit (+65 XP)', 'CONTAINMENT_AUDIT', null, 0xef4444);
 
             buildCellPartition(-27, 28, true, 'SCP-173', concreteMat, steelMat, glassMat);
             buildCellPartition(-27, 41, true, 'SCP-096', concreteMat, steelMat, glassMat);
             buildCellPartition(-27, 54, true, 'SCP-914', concreteMat, steelMat, glassMat);
-
             buildCellPartition(27, 28, false, 'SCP-049', concreteMat, steelMat, glassMat);
             buildCellPartition(27, 41, false, 'SCP-999', concreteMat, steelMat, glassMat);
 
@@ -1241,8 +1345,8 @@
 
             addBox(cx, 3.1, cz - 5.8, 15, 6.2, 0.6, concreteMat);
             addBox(cx, 3.1, cz + 5.8, 15, 6.2, 0.6, concreteMat);
-
             addBox(frontX, 0.55, cz - 2.0, 0.5, 1.1, 6.4, concreteMat);
+
             const win = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.4, 6.2), glassMat);
             win.position.set(frontX, 2.8, cz - 2.0);
             scene.add(win);
@@ -1289,16 +1393,9 @@
             const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.055), new THREE.MeshBasicMaterial({ color: 0x16a34a }));
             eyeL.position.set(0.32, 2.32, -0.12);
             const eyeR = eyeL.clone(); eyeR.position.z = 0.12;
-            const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 16), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
-            mouth.position.set(0.34, 2.15, 0);
-            mouth.rotation.y = Math.PI / 2;
-            const arm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.7), concreteBodyMat);
-            arm1.position.set(0.32, 1.65, -0.35); arm1.rotation.z = -Math.PI / 3;
-            const arm2 = arm1.clone(); arm2.position.z = 0.35;
-            g173.add(torso173, head173, eyeL, eyeR, mouth, arm1, arm2);
+            g173.add(torso173, head173, eyeL, eyeR);
             scene.add(g173);
             scp173Mesh = g173;
-            addLight(-27, 5.5, 28, 0xfffbeb, 1.4, 15);
 
             const g096 = new THREE.Group();
             g096.position.set(-28, 0, 41);
@@ -1307,14 +1404,9 @@
             body096.position.y = 1.1; body096.rotation.z = -0.25;
             const head096 = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), paleMat);
             head096.position.set(0.25, 1.85, 0);
-            const longArmL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 1.45), paleMat);
-            longArmL.position.set(0.38, 1.35, -0.22); longArmL.rotation.z = 0.35;
-            const longArmR = longArmL.clone(); longArmR.position.z = 0.22;
-            g096.add(body096, head096, longArmL, longArmR);
+            g096.add(body096, head096);
             scene.add(g096);
             scp096Mesh = g096;
-            animatedObjects.push({ type: 'tremble096', mesh: g096 });
-            addLight(-27, 5.5, 41, 0xe0f2fe, 1.3, 15);
 
             const g914 = new THREE.Group();
             g914.position.set(-27, 0, 54);
@@ -1330,7 +1422,6 @@
                 animatedObjects.push({ type: 'gear914', mesh: gear, dir: i % 2 === 0 ? 1 : -1 });
             }
             scene.add(g914);
-            addLight(-27, 5.5, 54, 0xfef3c7, 1.5, 15);
 
             const g049 = new THREE.Group();
             g049.position.set(27, 0, 28);
@@ -1338,13 +1429,9 @@
             cloak.position.y = 1.05;
             const maskHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3 }));
             maskHead.position.y = 2.12;
-            const beak = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 10), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
-            beak.position.set(-0.26, 2.08, 0);
-            beak.rotation.z = Math.PI / 2.2;
-            g049.add(cloak, maskHead, beak);
+            g049.add(cloak, maskHead);
             scene.add(g049);
             scp049Mesh = g049;
-            addLight(27, 5.5, 28, 0xfffbeb, 1.4, 15);
 
             const g999 = new THREE.Group();
             g999.position.set(27, 0, 41);
@@ -1355,13 +1442,9 @@
             const slimeBody = new THREE.Mesh(new THREE.SphereGeometry(0.95, 24, 18), slimeMat);
             slimeBody.scale.set(1.2, 0.75, 1.2);
             slimeBody.position.y = 0.65;
-            const sEye1 = new THREE.Mesh(new THREE.SphereGeometry(0.08), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-            sEye1.position.set(-0.88, 0.82, -0.25);
-            const sEye2 = sEye1.clone(); sEye2.position.z = 0.25;
-            g999.add(slimeBody, sEye1, sEye2);
+            g999.add(slimeBody);
             scene.add(g999);
             animatedObjects.push({ type: 'bounce999', mesh: g999 });
-            addLight(27, 5.5, 41, 0xfdba74, 1.6, 16);
 
             const sabGroup = new THREE.Group();
             sabGroup.position.set(-3.5, 0, 20);
@@ -1371,12 +1454,7 @@
                 new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0xdc2626, emissiveIntensity: 0.45, roughness: 0.4 })
             );
             sabBody.position.y = 0.9;
-            const sabCore = new THREE.Mesh(
-                new THREE.OctahedronGeometry(0.28, 0),
-                new THREE.MeshBasicMaterial({ color: 0xf87171 })
-            );
-            sabCore.position.y = 1.95;
-            sabGroup.add(sabBody, sabCore);
+            sabGroup.add(sabBody);
             scene.add(sabGroup);
             rogueSaboteurMesh = sabGroup;
         }
@@ -1402,21 +1480,7 @@
             bSign.rotation.y = Math.PI / 2;
             scene.add(bSign);
 
-            const bedMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.6 });
-            addBox(-36, 0.35, z0 - 12, 2.2, 0.7, 1.4, bedMat);
-            addBox(-27, 0.35, z0 - 12, 2.2, 0.7, 1.4, bedMat);
-            const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 });
-            addBox(-42, 1.05, z0 - 8, 0.9, 2.1, 1.5, woodMat);
-            addBox(-31.5, 0.35, z0 - 12, 0.8, 0.7, 0.8, woodMat);
-
-            const crateMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.75 });
-            for (let i = 0; i < 5; i++) {
-                addBox(-39 + i * 2.4, 0.65, z0 + 12, 1.4, 1.3, 1.4, crateMat);
-                addBox(-39 + i * 2.4, 1.95, z0 + 12, 1.1, 1.0, 1.1, crateMat, false);
-            }
-
             addElevator(-12.5, z0 + 12, 0, 5.8, '5. Residency', steelMat);
-
             addConsole(-26, z0 + 5, Math.PI / 2, '2F Residency Supply Kiosk', 'Restock Sanity & Vitals (+35 XP)', 'UPPER_FLOOR_TERMINAL', { label: '2F Residency Supply Kiosk', xp: 35, sanity: 20, health: 15 }, 0xa5b4fc, false, 5.8);
             addConsole(-18, z0 - 8, 0, 'Residency Locker & Roster', 'Check Quarters (+50 XP)', 'RESIDENCY_CONSOLE', null, 0x818cf8);
             addConsole(-18, z0 + 8, 0, 'Storage Room Power Relay', 'Route Bunker Power (+75 XP)', 'BUNKER_POWER', null, 0x2dd4bf);
@@ -1442,13 +1506,6 @@
             bSign.rotation.y = Math.PI / 2;
             scene.add(bSign);
 
-            const tankMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4, metalness: 0.6 });
-            const tank1 = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.9, 16), tankMat);
-            tank1.position.set(-41, 1.45, z0 - 10);
-            scene.add(tank1);
-            colliders.push({ minX: -42, maxX: -40, minZ: z0 - 11, maxZ: z0 - 9 });
-
-            addBox(-39, 0.55, z0 + 10, 1.6, 1.1, 1.3, steelMat);
             addElevator(-12.5, z0 - 11, 0, 6.0, 'Safety Bunker', steelMat);
             addConsole(-28, z0 + 4, Math.PI / 2, '2F Bunker Life-Support Core', 'Stabilize Bunker Grid (+45 XP)', 'UPPER_FLOOR_TERMINAL', { label: '2F Bunker Life-Support Core', xp: 45, sanity: 20, health: 20 }, 0x5eead4, false, 6.0);
             addConsole(-33, z0 + 7, 0, 'Bunker Med-Bay Locker', 'Heal Health & Sanity (+40 XP)', 'BUNKER_MEDKIT', null, 0x34d399);
@@ -1525,7 +1582,6 @@
             mtfUnits.forEach(u => { u.group.visible = true; });
 
             document.getElementById('breach-banner').classList.remove('hidden');
-            document.getElementById('breach-detail').textContent = 'ANOMALY SABOTAGED MONORAIL! 4 ESCAPE PART TERMINALS NOW ONLINE!';
             document.getElementById('vignette-overlay').classList.add('breach-pulse');
             audio.startBreachSiren();
             pushNotification('CONTAINMENT BREACH! Escape Part terminals are now active!', 'danger');
@@ -1540,7 +1596,7 @@
             const b5Done = GAME_STATE.residencyChecked && GAME_STATE.bunkerPowerRouted;
 
             if (b1Done && b2Done && b3Done && b4Done && b5Done && !GAME_STATE.allTasksConfirmedAtOffice) {
-                pushNotification('All 5 building shift tasks done! Take the train back to 1. SCP Office to confirm completion.', 'info');
+                pushNotification('All 5 building shift tasks done! Return to 1. SCP Office to confirm completion.', 'info');
             }
         }
 
@@ -1619,13 +1675,21 @@
             pushNotification('Stood up from seat!', 'info');
         }
 
+        function sitOnTrainSeat(seat) {
+            if (!seat) return;
+            GAME_STATE.seatedOnTrain = true;
+            GAME_STATE.seatTargetPos = seat;
+            player.pos.set(train.pos.x + seat.localX, 1.82, train.pos.z + seat.localZ);
+            player.velY = 0;
+            player.onGround = true;
+            audio.tone(440, 0.08, 'sine', 0.14);
+            pushNotification(`Seated on ${seat.label}. Press [SPACE] to stand up.`, 'info');
+        }
+
         function toggleTrainDoors(forceState = null) {
             if (train.moving || GAME_STATE.escapeSequenceActive) {
                 pushNotification('Cannot toggle doors while monorail is in motion.', 'warn');
                 return;
-            }
-            if (isPlayerInTrain() && !train.doorsOpen && forceState !== false) {
-                pushNotification('Doors are closed — use [O] or button to open before stepping out.', 'info');
             }
             train.doorsOpen = forceState !== null ? forceState : !train.doorsOpen;
             audio.tone(train.doorsOpen ? 580 : 340, 0.14, 'triangle', 0.18);
@@ -1671,7 +1735,12 @@
             train.doorsOpen = true;
             document.getElementById('train-banner').classList.add('hidden');
             audio.tone(180, 0.25, 'sawtooth', 0.25);
-            pushNotification(`EMERGENCY BRAKE ENGAGED! Monorail stopped at Z=${train.pos.z.toFixed(1)}m (${STATIONS[nearestIdx].name}).`, 'warn');
+            pushNotification(`EMERGENCY BRAKE ENGAGED! Monorail stopped at ${STATIONS[nearestIdx].name}.`, 'warn');
+        }
+
+        function canLaunchEscapeTrain() {
+            const hasAll4 = GAME_STATE.partOverrideModule && GAME_STATE.partRelayCore && GAME_STATE.partHumeCell && GAME_STATE.partBunkerCapacitor;
+            return GAME_STATE.partsInstalledOnTrain || (hasAll4 && !GAME_STATE.trainBrokenByAnomaly) || GAME_STATE.sandboxMode;
         }
 
         function launchNonstopEscapeTrain() {
@@ -1723,9 +1792,12 @@
         }
 
         function equipHotbarSlot(slot) {
-            if (slot === 4 && !GAME_STATE.bunkerWeaponClaimed && !GAME_STATE.sandboxMode) {
+            if (slot === 4 && !GAME_STATE.inventory[4] && !GAME_STATE.bunkerWeaponClaimed && !GAME_STATE.sandboxMode) {
                 pushNotification('Claim the Tactical Pulse Rifle from the Safety Bunker Armory first!', 'warn');
                 return;
+            }
+            if (slot === 4 && (GAME_STATE.bunkerWeaponClaimed || GAME_STATE.sandboxMode)) {
+                GAME_STATE.inventory[4] = true;
             }
             GAME_STATE.equippedSlot = slot;
             [1, 2, 3, 4].forEach(i => {
@@ -1736,7 +1808,100 @@
                     : 'px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/80 mono text-xs text-slate-400';
             });
             document.getElementById('scanner-hud').classList.toggle('hidden', slot !== 2);
+            syncHandViewModel();
             audio.tone(660 + slot * 70, 0.05, 'sine', 0.14);
+        }
+
+        function dropEquippedItem() {
+            const slot = GAME_STATE.equippedSlot;
+            if (slot === 3) {
+                pushNotification('Cannot drop your bare hands!', 'warn');
+                return;
+            }
+            if (!GAME_STATE.inventory[slot]) {
+                pushNotification('No item in active slot to drop.', 'warn');
+                return;
+            }
+            const names = { 1: 'Level Keycard', 2: 'Kant-Hume Spectrometer', 4: 'Tactical Pulse Rifle' };
+            const colors = { 1: 0xf59e0b, 2: 0x38bdf8, 4: 0x22d3ee };
+            GAME_STATE.inventory[slot] = false;
+
+            const pickupMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(0.32, 0.12, 0.24),
+                new THREE.MeshStandardMaterial({ color: colors[slot] || 0xf59e0b, emissive: colors[slot] || 0xf59e0b, emissiveIntensity: 0.3 })
+            );
+            const dropPos = new THREE.Vector3(player.pos.x, Math.max(0.15, player.pos.y - 1.55), player.pos.z);
+            pickupMesh.position.copy(dropPos);
+            scene.add(pickupMesh);
+
+            const entry = {
+                position: dropPos.clone(),
+                radius: 2.6,
+                title: `Pick Up ${names[slot]}`,
+                sub: `Press [E] to Collect Slot [${slot}] Item`,
+                type: 'DROPPED_ITEM',
+                data: { slot, name: names[slot], mesh: pickupMesh }
+            };
+            entry.data.interactableRef = entry;
+            interactables.push(entry);
+            droppedPickups.push(entry);
+
+            equipHotbarSlot(3);
+            audio.tone(240, 0.12, 'triangle', 0.16);
+            pushNotification(`Dropped ${names[slot]}. Press [E] near it to pick back up.`, 'info');
+        }
+
+        function openInventoryModal() {
+            GAME_STATE.modalOpen = true;
+            document.exitPointerLock();
+            document.getElementById('pause-overlay').classList.add('hidden');
+            const modal = document.getElementById('inventory-modal');
+            const body = document.getElementById('inventory-body');
+            modal.classList.remove('hidden');
+
+            const items = [
+                { slot: 1, name: 'Site-19 Clearance Keycard', desc: `Security Level ${GAME_STATE.clearance} access credentials.` },
+                { slot: 2, name: 'Kant-Hume Spectrometer', desc: 'Measures local Hume reality fields & scans SCPs [R].' },
+                { slot: 3, name: 'Operative Hands', desc: 'Required to operate terminals, safes, and doors [E].' },
+                { slot: 4, name: 'Tactical Pulse Rifle', desc: 'Stuns/pushes anomalies during containment breaches [Click].' }
+            ];
+
+            body.innerHTML = `
+                <div class="space-y-2.5">
+                    ${items.map(it => {
+                        const owned = !!GAME_STATE.inventory[it.slot];
+                        const isEquipped = GAME_STATE.equippedSlot === it.slot;
+                        return `
+                            <div class="p-3 rounded-xl bg-slate-900 border ${isEquipped ? 'border-amber-400' : 'border-slate-800'} flex items-center justify-between gap-3">
+                                <div>
+                                    <div class="font-bold text-white">[${it.slot}] ${it.name} ${owned ? '' : '<span class="text-slate-500">(NOT HELD)</span>'}</div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">${it.desc}</div>
+                                </div>
+                                <div class="flex gap-2 shrink-0">
+                                    ${owned ? `<button class="inv-equip-btn px-2.5 py-1.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer" data-slot="${it.slot}">${isEquipped ? 'EQUIPPED' : 'EQUIP'}</button>` : ''}
+                                    ${owned && it.slot !== 3 ? `<button class="inv-drop-btn px-2.5 py-1.5 rounded bg-rose-950 hover:bg-rose-800 text-rose-200 border border-rose-700 font-bold cursor-pointer" data-slot="${it.slot}">DROP [D]</button>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            body.querySelectorAll('.inv-equip-btn').forEach(btn => {
+                btn.onclick = () => {
+                    equipHotbarSlot(parseInt(btn.dataset.slot, 10));
+                    openInventoryModal();
+                };
+            });
+
+            body.querySelectorAll('.inv-drop-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const s = parseInt(btn.dataset.slot, 10);
+                    GAME_STATE.equippedSlot = s;
+                    closeModals();
+                    dropEquippedItem();
+                };
+            });
         }
 
         function getNearestStationIndex() {
@@ -1757,8 +1922,10 @@
                 pushNotification('Escape train is running nonstop!', 'info');
                 return;
             }
-            if (GAME_STATE.trainBrokenByAnomaly && !GAME_STATE.sandboxMode) {
-                GAME_STATE.trainBrokenByAnomaly = false;
+            if (GAME_STATE.trainBrokenByAnomaly && !GAME_STATE.partsInstalledOnTrain && !GAME_STATE.sandboxMode) {
+                pushNotification('MONORAIL SABOTAGED! Collect & install all 4 Escape Parts to repair the train!', 'danger');
+                audio.tone(140, 0.22, 'sawtooth', 0.24);
+                return;
             }
             if (train.moving) {
                 pushNotification('Monorail is currently in transit.', 'warn');
@@ -1906,10 +2073,6 @@
                 objText.textContent = 'ESCAPING SITE-19! Hold on for the 10-second real-world breakout!';
                 targetPos = train.pos;
                 targetLabel = 'ESCAPE MONORAIL IN MOTION';
-            } else if (GAME_STATE.sandboxMode && !GAME_STATE.breachTriggered) {
-                objText.textContent = 'SANDBOX FREE ROAM: Complete all 5 building tasks or press [G] for sandbox tools.';
-                targetPos = train.pos;
-                targetLabel = 'MONORAIL TRAIN';
             } else if (!GAME_STATE.breachTriggered) {
                 if (!GAME_STATE.officeDataSynced) {
                     objText.textContent = 'BLDG 1 (SCP OFFICE): Sync Shift Logs at the Directorate Mainframe.';
@@ -1920,19 +2083,19 @@
                     targetPos = new THREE.Vector3(-16, 1.5, -119);
                     targetLabel = '1. SCP OFFICE (OVERRIDE)';
                 } else if (!GAME_STATE.ciIntelDecrypted) {
-                    objText.textContent = 'BLDG 2 (CI OFFICE): Take the Monorail to Station 02 & Log CI Liaison Intel.';
+                    objText.textContent = 'BLDG 2 (CI OFFICE): Ride Monorail to Station 02 & Log CI Liaison Intel.';
                     targetPos = new THREE.Vector3(-28, 1.5, -57);
                     targetLabel = '2. CI OFFICE (INTEL DESK)';
                 } else if (!GAME_STATE.gocDirectiveLogged || !GAME_STATE.gocCalibrationDone) {
-                    objText.textContent = 'BLDG 3 (GOC OFFICE): Take the Monorail to Station 03, Link Feed & Calibrate.';
+                    objText.textContent = 'BLDG 3 (GOC OFFICE): Ride Monorail to Station 03, Link Feed & Calibrate.';
                     targetPos = new THREE.Vector3(-25, 1.5, -11);
                     targetLabel = '3. GOC OFFICE (COMMAND DESK)';
                 } else if (!GAME_STATE.containmentAuditDone) {
-                    objText.textContent = 'BLDG 4 (CONTAINMENT): Take the Monorail to Station 04 & Run Sector Audit.';
+                    objText.textContent = 'BLDG 4 (CONTAINMENT): Ride Monorail to Station 04 & Run Sector Audit.';
                     targetPos = new THREE.Vector3(-13.5, 1.5, 57);
                     targetLabel = '4. CONTAINMENT (SECTOR AUDIT)';
                 } else if (!GAME_STATE.residencyChecked) {
-                    objText.textContent = 'BLDG 5 (RESIDENCY): Take the Monorail to Station 05 & Verify Residency Roster.';
+                    objText.textContent = 'BLDG 5 (RESIDENCY): Ride Monorail to Station 05 & Verify Residency Roster.';
                     targetPos = new THREE.Vector3(-18, 1.5, 85);
                     targetLabel = '5. RESIDENCY (ROSTER)';
                 } else if (!GAME_STATE.bunkerPowerRouted) {
@@ -1940,7 +2103,7 @@
                     targetPos = new THREE.Vector3(-18, 1.5, 101);
                     targetLabel = '5. RESIDENCY (POWER RELAY)';
                 } else if (!GAME_STATE.allTasksConfirmedAtOffice) {
-                    objText.textContent = 'RETURN TO 1. SCP OFFICE: Ride the Monorail back & confirm all tasks at the Mainframe!';
+                    objText.textContent = 'RETURN TO 1. SCP OFFICE: Ride Monorail back & confirm all tasks at Mainframe!';
                     targetPos = new THREE.Vector3(-32, 1.5, -124);
                     targetLabel = '1. SCP OFFICE (CONFIRM TASKS)';
                 } else {
@@ -1953,23 +2116,23 @@
                 targetPos = new THREE.Vector3(-38, 1.5, -109);
                 targetLabel = '1. SCP OFFICE (PART #1 SAFE)';
             } else if (!GAME_STATE.partRelayCore) {
-                objText.textContent = `ESCAPE OBJECTIVE (${partsCount}/4 PARTS): Run to 2. CI Office & collect Encrypted Relay Core.`;
+                objText.textContent = `ESCAPE OBJECTIVE (${partsCount}/4 PARTS): Go to 2. CI Office & collect Encrypted Relay Core.`;
                 targetPos = new THREE.Vector3(-39, 1.5, -72);
                 targetLabel = '2. CI OFFICE (PART #2 LOCKER)';
             } else if (!GAME_STATE.partHumeCell) {
-                objText.textContent = `ESCAPE OBJECTIVE (${partsCount}/4 PARTS): Run to 3. GOC Office & collect Hume Stabilizer Cell.`;
+                objText.textContent = `ESCAPE OBJECTIVE (${partsCount}/4 PARTS): Go to 3. GOC Office & collect Hume Stabilizer Cell.`;
                 targetPos = new THREE.Vector3(-39, 1.5, -2);
                 targetLabel = '3. GOC OFFICE (PART #3 CRATE)';
             } else if (!GAME_STATE.partBunkerCapacitor) {
-                objText.textContent = `ESCAPE OBJECTIVE (${partsCount}/4 PARTS): Run through 4. Containment to 5. Residency Storage & grab Capacitor.`;
+                objText.textContent = `ESCAPE OBJECTIVE (${partsCount}/4 PARTS): Go to 5. Residency Storage & grab Capacitor.`;
                 targetPos = new THREE.Vector3(-40, 1.5, 100);
                 targetLabel = '5. RESIDENCY (PART #4 CACHE)';
             } else if (!GAME_STATE.bunkerWeaponClaimed || GAME_STATE.health < 75 || GAME_STATE.sanity < 75) {
-                objText.textContent = `RUN TO SAFETY BUNKER (Z=145): Heal at Med-Bay & claim Tactical Pulse Rifle [4]!`;
+                objText.textContent = `GO TO SAFETY BUNKER (Z=145): Heal at Med-Bay & claim Tactical Pulse Rifle [4]!`;
                 targetPos = new THREE.Vector3(-31, 1.5, 152);
                 targetLabel = 'SAFETY BUNKER (HEAL & WEAPON)';
             } else if (!GAME_STATE.partsInstalledOnTrain) {
-                objText.textContent = `RUN TO MONORAIL TRAIN (X=0): Insert all 4 parts & launch ESCAPE TRAIN!`;
+                objText.textContent = `GO TO MONORAIL TRAIN (X=0): Insert all 4 parts & launch ESCAPE TRAIN!`;
                 targetPos = train.pos;
                 targetLabel = 'MONORAIL TRAIN (INSTALL & ESCAPE)';
             } else {
@@ -1983,6 +2146,24 @@
         }
 
         function openConsole(item) {
+            if (item.type === 'DROPPED_ITEM') {
+                const { slot, name, mesh, interactableRef } = item.data;
+                GAME_STATE.inventory[slot] = true;
+                if (mesh && mesh.parent) mesh.parent.remove(mesh);
+                const iIdx = interactables.indexOf(interactableRef);
+                if (iIdx > -1) interactables.splice(iIdx, 1);
+                const dIdx = droppedPickups.indexOf(interactableRef);
+                if (dIdx > -1) droppedPickups.splice(dIdx, 1);
+                equipHotbarSlot(slot);
+                pushNotification(`Picked up ${name}!`, 'success');
+                return;
+            }
+
+            if (GAME_STATE.equippedSlot !== 3 && !GAME_STATE.sandboxMode) {
+                pushNotification('Equip HANDS [3] to interact with facility consoles and safes!', 'warn');
+                return;
+            }
+
             GAME_STATE.modalOpen = true;
             document.exitPointerLock();
             const modal = document.getElementById('console-modal');
@@ -2274,6 +2455,7 @@
                 document.getElementById('btn-bunker-wpn').onclick = () => {
                     if (!GAME_STATE.bunkerWeaponClaimed) {
                         GAME_STATE.bunkerWeaponClaimed = true;
+                        GAME_STATE.inventory[4] = true;
                         addXP(50, 'Claimed Tactical Pulse Rifle [4]');
                         openConsole(item);
                     }
@@ -2466,16 +2648,6 @@
                                 `).join('')}
                             </div>
                         </div>
-                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs space-y-1.5">
-                            <div class="mono font-bold text-amber-400">OBJECTIVES & MTF STATUS</div>
-                            <div>Shift Logs (1. SCP Office): <strong>${GAME_STATE.officeDataSynced ? 'DONE' : 'PENDING'}</strong></div>
-                            <div>CI Intel (2. CI Office): <strong>${GAME_STATE.ciIntelDecrypted ? 'DONE' : 'PENDING'}</strong></div>
-                            <div>GOC Feed (3. GOC Office): <strong>${GAME_STATE.gocDirectiveLogged ? 'DONE' : 'PENDING'}</strong></div>
-                            <div>Bunker Override (1. SCP Office): <strong>${GAME_STATE.bunkerLockdownOverridden ? 'DONE' : 'PENDING'}</strong></div>
-                            <div>Containment Audit (4. Containment): <strong>${GAME_STATE.containmentAuditDone ? 'DONE' : 'PENDING'}</strong></div>
-                            <div>Bunker Power (5. Residency Storage): <strong>${GAME_STATE.bunkerPowerRouted ? 'DONE' : 'PENDING'}</strong></div>
-                            <div>MTF Nu-7 Containment Status: <strong>${GAME_STATE.breachContainedByMtf ? 'CONTAINED' : (GAME_STATE.breachTriggered ? 'ENGAGING BREACH' : 'STANDBY')}</strong></div>
-                        </div>
                     </div>
                 `;
             }
@@ -2486,6 +2658,7 @@
             document.getElementById('console-modal').classList.add('hidden');
             document.getElementById('tablet-modal').classList.add('hidden');
             document.getElementById('sandbox-modal').classList.add('hidden');
+            document.getElementById('inventory-modal').classList.add('hidden');
             if (GAME_STATE.started) {
                 document.getElementById('game-canvas').requestPointerLock();
             }
@@ -2528,22 +2701,6 @@
             return nx < -43.5 || nx > 39 || nz < -132 || nz > 185;
         }
 
-        function canLaunchEscapeTrain() {
-            const hasAll4 = GAME_STATE.partOverrideModule && GAME_STATE.partRelayCore && GAME_STATE.partHumeCell && GAME_STATE.partBunkerCapacitor;
-            return GAME_STATE.partsInstalledOnTrain || (hasAll4 && !GAME_STATE.trainBrokenByAnomaly) || GAME_STATE.sandboxMode;
-        }
-
-        function sitOnTrainSeat(seat) {
-            if (!seat) return;
-            GAME_STATE.seatedOnTrain = true;
-            GAME_STATE.seatTargetPos = seat;
-            player.pos.set(train.pos.x + seat.localX, 1.82, train.pos.z + seat.localZ);
-            player.velY = 0;
-            player.onGround = true;
-            audio.tone(440, 0.08, 'sine', 0.14);
-            pushNotification(`Seated on ${seat.label}. Press [SPACE] to stand up.`, 'info');
-        }
-
         function setupEvents() {
             const canvas = document.getElementById('game-canvas');
 
@@ -2558,6 +2715,7 @@
                 document.getElementById('hud').classList.remove('hidden');
                 document.getElementById('sandbox-hud-badge').classList.toggle('hidden', !GAME_STATE.sandboxUnlocked);
                 buildFacility();
+                equipHotbarSlot(3);
                 if (GAME_STATE.sandboxUnlocked) {
                     pushNotification('Sandbox Mode unlocked — press [G] anytime for sandbox controls.', 'info');
                 }
@@ -2604,7 +2762,7 @@
             document.addEventListener('mousedown', (e) => {
                 if (e.button === 0 && document.pointerLockElement === canvas) {
                     mouseDown = true;
-                    if (GAME_STATE.equippedSlot === 4 && (GAME_STATE.bunkerWeaponClaimed || GAME_STATE.sandboxMode) && GAME_STATE.fireCooldown <= 0) {
+                    if (GAME_STATE.equippedSlot === 4 && (GAME_STATE.inventory[4] || GAME_STATE.bunkerWeaponClaimed || GAME_STATE.sandboxMode) && GAME_STATE.fireCooldown <= 0) {
                         GAME_STATE.fireCooldown = 0.25;
                         audio.tone(580, 0.13, 'sawtooth', 0.28);
                         const targets = [
@@ -2618,15 +2776,6 @@
                             if (tObj.mesh && tObj.mesh.visible && player.pos.distanceTo(tObj.mesh.position) < 28) {
                                 hitAny = true;
                                 GAME_STATE.scpHealth[tObj.key] = Math.max(0, (GAME_STATE.scpHealth[tObj.key] || 100) - 35);
-                                const push = new THREE.Vector3().subVectors(tObj.mesh.position, player.pos);
-                                push.y = 0;
-                                if (push.length() > 0.01) {
-                                    push.normalize().multiplyScalar(3.2);
-                                    if (!checkCollision(tObj.mesh.position.x + push.x, tObj.mesh.position.z + push.z)) {
-                                        tObj.mesh.position.x += push.x;
-                                        tObj.mesh.position.z += push.z;
-                                    }
-                                }
                                 if (GAME_STATE.scpHealth[tObj.key] <= 0) {
                                     tObj.mesh.visible = false;
                                     pushNotification(`${tObj.name} NEUTRALIZED!`, 'success');
@@ -2650,6 +2799,14 @@
                     } else {
                         openTablet('dossiers');
                     }
+                } else if (e.code === 'KeyQ') {
+                    if (!document.getElementById('inventory-modal').classList.contains('hidden')) {
+                        closeModals();
+                    } else if (!GAME_STATE.modalOpen) {
+                        openInventoryModal();
+                    }
+                } else if (e.code === 'KeyD' && !GAME_STATE.modalOpen && !keys['KeyA'] && !keys['KeyW'] && !keys['KeyS']) {
+                    // Single-press D when stationary can also drop item if Shift isn't held
                 } else if (e.code === 'KeyG') {
                     if (!GAME_STATE.sandboxUnlocked) {
                         pushNotification('Sandbox controls are locked. Check SANDBOX MODE [G] on the main screen to use them.', 'warn');
@@ -2672,8 +2829,7 @@
                         flashlight.visible = GAME_STATE.flashlightOn;
                         audio.tone(920, 0.04);
                     } else if (e.code === 'KeyT') {
-                        const nearSt = getNearestStationIndex();
-                        dispatchTrain(nearSt);
+                        dispatchTrain(getNearestStationIndex());
                     } else if (e.code === 'KeyB') {
                         triggerBlink();
                     } else if (inTrain && e.code === 'KeyO') {
@@ -2684,12 +2840,9 @@
                         stopTrainAtNextBuilding();
                     } else if (inTrain && e.code === 'KeyX') {
                         engageEmergencyBrake();
-                    } else if (inTrain && e.altKey && ['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
-                        equipHotbarSlot(parseInt(e.code.replace('Digit', ''), 10));
                     } else if (inTrain && !e.altKey && !train.moving && !GAME_STATE.escapeSequenceActive && ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'].includes(e.code)) {
-                        const destIdx = parseInt(e.code.replace('Digit', ''), 10) - 1;
-                        dispatchTrain(destIdx);
-                    } else if (!inTrain && ['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
+                        dispatchTrain(parseInt(e.code.replace('Digit', ''), 10) - 1);
+                    } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
                         equipHotbarSlot(parseInt(e.code.replace('Digit', ''), 10));
                     } else if (e.code === 'KeyE' && activeInteractable) {
                         if (activeInteractable.type === 'TRAIN_SEAT') {
@@ -2722,6 +2875,7 @@
             document.getElementById('close-console-btn').onclick = closeModals;
             document.getElementById('close-tablet-btn').onclick = closeModals;
             document.getElementById('close-sandbox-btn').onclick = closeModals;
+            document.getElementById('close-inventory-btn').onclick = closeModals;
             document.getElementById('restart-win-btn').onclick = () => window.location.reload();
             document.getElementById('restart-lose-btn').onclick = () => window.location.reload();
 
@@ -2767,11 +2921,13 @@
                 GAME_STATE.partBunkerCapacitor = true;
                 GAME_STATE.partsInstalledOnTrain = true;
                 GAME_STATE.bunkerWeaponClaimed = true;
+                GAME_STATE.inventory[4] = true;
                 closeModals();
                 launchNonstopEscapeTrain();
             };
             document.getElementById('sb-give-rifle').onclick = () => {
                 GAME_STATE.bunkerWeaponClaimed = true;
+                GAME_STATE.inventory[4] = true;
                 equipHotbarSlot(4);
                 pushNotification('Tactical Pulse Rifle [4] equipped!', 'success');
             };
@@ -2787,8 +2943,7 @@
             document.querySelectorAll('.cabin-dest-btn').forEach(btn => {
                 btn.onclick = (e) => {
                     e.stopPropagation();
-                    const idx = parseInt(btn.dataset.idx, 10);
-                    dispatchTrain(idx);
+                    dispatchTrain(parseInt(btn.dataset.idx, 10));
                 };
             });
         }
@@ -2801,6 +2956,12 @@
 
             if (!GAME_STATE.started || !scene) return;
             const t = now * 0.001;
+
+            animatedObjects.forEach(obj => {
+                if (obj.type === 'holoGlobe') obj.mesh.rotation.y = t * 0.7;
+                if (obj.type === 'gear914') obj.mesh.rotation.z = t * 1.4 * obj.dir;
+                if (obj.type === 'bounce999') obj.mesh.position.y = Math.abs(Math.sin(t * 2.4)) * 0.14;
+            });
 
             if (!GAME_STATE.paused && !GAME_STATE.modalOpen && GAME_STATE.allTasksConfirmedAtOffice && !GAME_STATE.breachTriggered && GAME_STATE.breachCountdownTimer > 0) {
                 GAME_STATE.breachCountdownTimer -= dt;
@@ -2838,7 +2999,6 @@
                 }
             });
 
-            // Monorail movement & 10-second real-world escape sequence
             if (!GAME_STATE.paused && !GAME_STATE.modalOpen && !GAME_STATE.gameEnded) {
                 const ridingTrain = isPlayerInTrain() || GAME_STATE.seatedOnTrain || player.onTrain;
                 if (GAME_STATE.escapeSequenceActive) {
@@ -2848,11 +3008,17 @@
                     }
                     train.speed = Math.min(34, train.speed + dt * 8);
                     const stepZ = train.speed * dt;
+                    train.pos.x = 0;
                     train.pos.z += stepZ;
                     train.group.position.copy(train.pos);
                     if (ridingTrain) {
-                        player.pos.z += stepZ;
-                        player.pos.y = GAME_STATE.seatedOnTrain ? 1.82 : 2.18;
+                        if (GAME_STATE.seatedOnTrain && GAME_STATE.seatTargetPos) {
+                            player.pos.set(GAME_STATE.seatTargetPos.localX, 1.82, train.pos.z + GAME_STATE.seatTargetPos.localZ);
+                        } else {
+                            player.pos.x = Math.max(-1.6, Math.min(1.6, player.pos.x));
+                            player.pos.z += stepZ;
+                            player.pos.y = 2.18;
+                        }
                     }
                     const remainingSec = Math.max(0, Math.ceil(10 - GAME_STATE.winAnimationTimer));
                     const cinemaSub = document.getElementById('escape-cinema-sub');
@@ -2874,6 +3040,7 @@
                     const dist = Math.abs(diff);
 
                     if (dist < 0.35) {
+                        train.pos.x = 0;
                         train.pos.z = targetZ;
                         train.group.position.copy(train.pos);
                         train.moving = false;
@@ -2887,14 +3054,12 @@
                         const desiredSpeed = Math.min(train.maxSpeed, Math.max(7.5, dist * 1.25));
                         train.speed += (desiredSpeed - train.speed) * Math.min(1, dt * 4.5);
                         const stepZ = dir * train.speed * dt;
-                        if (Math.abs(stepZ) >= dist) {
-                            train.pos.z = targetZ;
-                        } else {
-                            train.pos.z += stepZ;
-                        }
+                        const prevZ = train.pos.z;
+                        train.pos.z = Math.abs(stepZ) >= dist ? targetZ : train.pos.z + stepZ;
+                        train.pos.x = 0;
                         train.group.position.copy(train.pos);
                         if (ridingTrain) {
-                            player.pos.z += (train.pos.z - (targetZ - diff)) || 0;
+                            player.pos.z += (train.pos.z - prevZ);
                         }
                     }
                 }
@@ -2918,8 +3083,8 @@
                 }
 
                 const speed = GAME_STATE.isSprinting ? 7.6 : 4.8;
-                let nx = player.pos.x + move.x * speed * dt;
-                let nz = player.pos.z + move.z * speed * dt;
+                const nx = player.pos.x + move.x * speed * dt;
+                const nz = player.pos.z + move.z * speed * dt;
 
                 if (!GAME_STATE.seatedOnTrain) {
                     if (!checkCollision(nx, player.pos.z)) player.pos.x = nx;
@@ -2960,6 +3125,12 @@
                     }
                 }
 
+                if (handViewModelGroup) {
+                    const bobX = moving ? Math.cos(t * (GAME_STATE.isSprinting ? 14 : 9)) * 0.012 : 0;
+                    const bobY = moving ? Math.abs(Math.sin(t * (GAME_STATE.isSprinting ? 14 : 9))) * 0.014 : Math.sin(t * 2.2) * 0.003;
+                    handViewModelGroup.position.set(0.32 + bobX, -0.26 - bobY, -0.52);
+                }
+
                 const dist173 = scp173Mesh ? player.pos.distanceTo(scp173Mesh.position) : 99;
                 const dist096 = player.pos.distanceTo(SCP_DATABASE['SCP-096'].pos);
                 const dist999 = player.pos.distanceTo(SCP_DATABASE['SCP-999'].pos);
@@ -2995,62 +3166,33 @@
 
                 if (GAME_STATE.attackCooldown > 0) GAME_STATE.attackCooldown -= dt;
                 if (GAME_STATE.fireCooldown > 0) GAME_STATE.fireCooldown -= dt;
+
                 if (GAME_STATE.breachTriggered && !GAME_STATE.escapeSequenceActive && !GAME_STATE.gameEnded) {
-                    if (scp173Mesh) {
-                        const d173 = player.pos.distanceTo(scp173Mesh.position);
-                        if (d173 > 2.2 && d173 < 24 && !GAME_STATE.isBlinking) {
-                            const toPlayer = new THREE.Vector3().subVectors(player.pos, scp173Mesh.position);
+                    [
+                        { mesh: scp173Mesh, spd: 2.4, dmg: 24, label: 'SCP-173', blockWhenSeen: true },
+                        { mesh: scp096Mesh, spd: 3.8, dmg: 28, label: 'SCP-096', blockWhenSeen: false },
+                        { mesh: scp049Mesh, spd: 2.2, dmg: 20, label: 'SCP-049', blockWhenSeen: false },
+                        { mesh: rogueSaboteurMesh, spd: 3.0, dmg: 18, label: 'Breaching Saboteur Anomaly', blockWhenSeen: false, onlyIfVisible: true }
+                    ].forEach(foe => {
+                        if (!foe.mesh || (foe.onlyIfVisible && !foe.mesh.visible)) return;
+                        const d = player.pos.distanceTo(foe.mesh.position);
+                        if (d > 2.2 && d < 25 && !(foe.blockWhenSeen && GAME_STATE.isBlinking)) {
+                            const toPlayer = new THREE.Vector3().subVectors(player.pos, foe.mesh.position);
                             toPlayer.y = 0;
                             toPlayer.normalize();
-                            scp173Mesh.position.x += toPlayer.x * dt * 2.4;
-                            scp173Mesh.position.z += toPlayer.z * dt * 2.4;
-                            scp173Mesh.lookAt(player.pos.x, 0, player.pos.z);
+                            const nxFoe = foe.mesh.position.x + toPlayer.x * dt * foe.spd;
+                            const nzFoe = foe.mesh.position.z + toPlayer.z * dt * foe.spd;
+                            if (!checkCollision(nxFoe, nzFoe)) {
+                                foe.mesh.position.x = nxFoe;
+                                foe.mesh.position.z = nzFoe;
+                            }
+                            foe.mesh.lookAt(player.pos.x, foe.mesh.position.y, player.pos.z);
                         }
-                        if (d173 < 2.6 && GAME_STATE.attackCooldown <= 0) {
+                        if (d < 2.6 && GAME_STATE.attackCooldown <= 0) {
                             GAME_STATE.attackCooldown = 1.6;
-                            damagePlayer(24, 'SCP-173');
+                            damagePlayer(foe.dmg, foe.label);
                         }
-                    }
-
-                    if (scp096Mesh) {
-                        const d096 = player.pos.distanceTo(scp096Mesh.position);
-                        if (d096 > 2.4 && d096 < 26) {
-                            const dir96 = new THREE.Vector3().subVectors(player.pos, scp096Mesh.position);
-                            dir96.y = 0;
-                            dir96.normalize();
-                            scp096Mesh.position.x += dir96.x * dt * 3.8;
-                            scp096Mesh.position.z += dir96.z * dt * 3.8;
-                            scp096Mesh.lookAt(player.pos.x, 0, player.pos.z);
-                        }
-                        if (d096 < 2.8 && GAME_STATE.attackCooldown <= 0) {
-                            GAME_STATE.attackCooldown = 1.5;
-                            damagePlayer(28, 'SCP-096');
-                        }
-                    }
-
-                    if (scp049Mesh) {
-                        const d049 = player.pos.distanceTo(scp049Mesh.position);
-                        if (d049 > 2.2 && d049 < 22) {
-                            const dir49 = new THREE.Vector3().subVectors(player.pos, scp049Mesh.position);
-                            dir49.y = 0;
-                            dir49.normalize();
-                            scp049Mesh.position.x += dir49.x * dt * 2.2;
-                            scp049Mesh.position.z += dir49.z * dt * 2.2;
-                            scp049Mesh.lookAt(player.pos.x, 0, player.pos.z);
-                        }
-                        if (d049 < 2.5 && GAME_STATE.attackCooldown <= 0) {
-                            GAME_STATE.attackCooldown = 1.8;
-                            damagePlayer(20, 'SCP-049');
-                        }
-                    }
-
-                    if (rogueSaboteurMesh && rogueSaboteurMesh.visible) {
-                        const dSab = player.pos.distanceTo(rogueSaboteurMesh.position);
-                        if (dSab < 2.7 && GAME_STATE.attackCooldown <= 0) {
-                            GAME_STATE.attackCooldown = 1.6;
-                            damagePlayer(18, 'Breaching Saboteur Anomaly');
-                        }
-                    }
+                    });
                 }
 
                 camera.position.copy(player.pos);
@@ -3078,8 +3220,7 @@
                 if (!GAME_STATE.seatedOnTrain && isPlayerInTrain() && trainSeats.length > 0) {
                     const raycaster = new THREE.Raycaster();
                     raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-                    const seatMeshes = trainSeats.map(s => s.mesh);
-                    const hits = raycaster.intersectObjects(seatMeshes, false);
+                    const hits = raycaster.intersectObjects(trainSeats.map(s => s.mesh), false);
                     if (hits.length > 0 && hits[0].distance <= 4.5) {
                         const hitSeat = trainSeats.find(s => s.mesh === hits[0].object);
                         if (hitSeat) {
@@ -3104,7 +3245,7 @@
                     promptEl.classList.add('hidden');
                 }
 
-                if (GAME_STATE.equippedSlot === 2) {
+                if (GAME_STATE.equippedSlot === 2 && GAME_STATE.inventory[2]) {
                     let foundScp = null;
                     Object.values(SCP_DATABASE).forEach(s => {
                         if (player.pos.distanceTo(s.pos) < 12) foundScp = s;
